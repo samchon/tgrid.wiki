@@ -1,1 +1,1 @@
-What footer is?
+**TGrid** - TypeScript Grid Computing Framework
