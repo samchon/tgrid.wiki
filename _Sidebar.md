@@ -12,7 +12,5 @@
 - [Template](Tutorial-Template.md)
 
 ## Appendix
-- [FAQ](FAQ)
 - [Release Notes](https://github.com/samchon/tstl/releases)
 - [Roadmap](Roadmap)
-- [Differences](Differences)
