@@ -102,41 +102,11 @@ async function main(): Promise<void>
 main();
 ```
 
-> ### Advanced Training
-> Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getDriver()`. Let's see the definition.
-> 
-> ```typescript
-> declare class WebConnector
-> {
->     public getDriver<T extends object>(): Promisify<T>;
-> }
->
-> declare type Promisify<T extends object> =
-> {
->     [P in keyof T]: T[P] extends (...args: any[]) => any
->         ? PromisifyFunc<T[P]>
->         : T[P] extends object
->             ? Promisify<T[P]>
-> 			  : never;
-> };
-> declare type PromisifyFunc<T extends (...args: any[]) => any> =
->     T extends (...args: infer Params) => infer Ret
->         ? Ret extends Promise<any>
->             ? (...args: Params) => Ret
->             : (...args: Params) => Promise<Ret>
->         : never;
-> ```
-> 
-> As you see, return type of `WebConnector.getDriver()` is not `T`, but `Promisify<T>`. The `Promisify` type converts all functions to return `Promise<T>` typed value. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
-> 
-> ```typescript
-> type Promisify<ICalculator> =
-> {
->     plus(x: number, y: number): Promise<number>;
->     minus(x: number, y: number): Promise<number>;
->     multiplies(x: number, y: number): Promise<number>;
->     divides(x: number, y: number): Promise<number>;
-> }
+> ```console
+> 1 + 3 = 4
+> 7 - 4 = 3
+> 8 x 9 = 72
+> 4 / 0 -> Error: Divided by zero.
 > ```
 
 
@@ -152,22 +122,21 @@ To demonstrate the hierarchical call, we'll evolve the previous *Remote Calculat
 
 Look at the interface `ICalculator` and find what has been changed.
 
-#### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/internal/ICalculator.ts)
+#### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/internal/ICalculator.ts)
 ```typescript
 export interface ICalculator
 {
-    simple: ISimple;
-    scientific: IScientific;
-    statistics: IStatistics;
-}
-
-export interface ISimple
-{
+    // FUNCTIONS IN THE ROOT SCOPE
     plus(x: number, y: number): number;
     minus(x: number, y: number): number;
     multiplies(x: number, y: number): number;
     divides(x: number, y: number): number;
+
+    // OBJECTS CONTAINING FUNCTIONS
+    scientific: IScientific;
+    statistics: IStatistics;
 }
+
 export interface IScientific
 {
     pow(x: number, y: number): number;
@@ -181,7 +150,7 @@ export interface IStatistics
 }
 ```
 
-#### [`internal/Calculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/internal/Calculator.ts)
+#### [`internal/Calculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/internal/Calculator.ts)
 ```
 Click upper link to read the implementation code.
 ```
@@ -189,14 +158,14 @@ Click upper link to read the implementation code.
 ### 3.2. Server
 Nothing to be changed in the server implementation. Just keep configuring the `Calculator` to be [Listener](#12-listener).
 
-#### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
+#### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocol/web";
 import { Calculator } from "./internal/Calculator";
 
 function main(): void
 {
-    let server = new WebServer();
+    let server: WebServer = new WebServer();
     server.open(10102, async (acceptor: WebAcceptor) =>
     {
         await acceptor.accept();
@@ -209,7 +178,7 @@ main();
 ### 3.3. Client
 Any special description is required? Just enjoy the code `\o/`.
 
-#### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
+#### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/server.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocol/web";
 import { Promisify } from "tgrid/base";
@@ -230,26 +199,18 @@ async function main(): Promise<void>
     //----
     // CALL FUNCTIONS
     //----
-    // NORMAL
-    console.log("1 + 6 =", await calc.simple.plus(1, 6));
-    console.log("7 * 2 =", await calc.simple.multiplies(7, 2));
+    // FUNCTIONS IN THE ROOT SCOPE
+    console.log("1 + 6 =", await calc.plus(1, 6));
+    console.log("7 * 2 =", await calc.multiplies(7, 2));
 
-    // SCIENTIFIC
-    console.log("3 ^ 4 =", await calc.scientific.pow(3, 4));
+    // FUNCTIONS IN AN OBJECT (SCIENTIFIC)
+    console.log("3 ^ 4 =",       await calc.scientific.pow(3, 4));
     console.log("log (2, 32) =", await calc.scientific.log(2, 32));
-    console.log("SQRT (64) =", await calc.scientific.sqrt(64));
+    console.log("SQRT (64) =",   await calc.scientific.sqrt(64));
 
-    // STATISTICS
-    console.log
-    (
-        "Mean (1, 2, 3, 4, 5) =",
-        await calc.statistics.mean(1, 2, 3, 4, 5)
-    );
-    console.log
-    (
-        "Stdev. (1, 2, 3, 4, 5) =", 
-        await calc.statistics.stdev(1, 2, 3, 4, 5)
-    );
+    // FUNCTIONS IN AN OBJECT (STATISTICS)
+    console.log("Mean (1, 2, 3, 4) =",   await calc.statistics.mean(1, 2, 3, 4));
+    console.log("Stdev. (1, 2, 3, 4) =", await calc.statistics.stdev(1, 2, 3, 4));
 
     //----
     // TERMINATE
@@ -257,4 +218,88 @@ async function main(): Promise<void>
     await connector.close();
 }
 main();
+```
+
+> ```console
+> 1 + 6 = 7
+> 7 * 2 = 14
+> 3 ^ 4 = 81
+> log (2, 32) = 5
+> SQRT (-4) -> Error: Negative value on sqaure.
+> Mean (1, 2, 3, 4) = 2.5
+> Stdev. (1, 2, 3, 4) = 1.118033988749895
+> ```
+
+
+
+
+## 4. Advanced Training
+Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getDriver()`. Let's see the definition.
+
+```typescript
+declare class WebConnector
+{
+    public getDriver<T extends object>(): Promisify<T>;
+}
+
+declare type Promisify<T extends object=
+{
+    [P in keyof T]: T[P] extends (...args: any[]) =any
+        ? PromisifyFunc<T[P]>
+        : T[P] extends object
+            ? Promisify<T[P]>
+			  : never;
+};
+declare type PromisifyFunc<T extends (...args: any[]) =any=
+    T extends (...args: infer Params) =infer Ret
+        ? Ret extends Promise<any>
+            ? (...args: Params) =Ret
+            : (...args: Params) =Promise<Ret>
+        : never;
+```
+
+As you see, return type of `WebConnector.getDriver()` is not `T`, but `Promisify<T>`. The `Promisify` type converts all functions to return `Promise<T>` typed value. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
+
+```typescript
+type ICalculator = 
+{
+    plus(x: number, y: number): number;
+    minus(x: number, y: number): number;
+    multiplies(x: number, y: number): number;
+    divides(x: number, y: number): number;
+
+    scientific:
+    {
+        pow(x: number, y: number): number;
+        sqrt(x: number): number;
+        log(x: number, y: number): number;
+    };
+    statistics:
+    {
+        mean(...elems: number[]): number;
+        stdev(...elems: number[]): number;
+    };
+};
+
+type Promisify<ICalculator> =
+{
+    // FUNCTIONS TO RETURN PROMISE TYPE
+    plus(x: number, y: number): Promise<number>;
+    minus(x: number, y: number): Promise<number>;
+    multiplies(x: number, y: number): Promise<number>;
+    divides(x: number, y: number): Promise<number>;
+
+    // OBJECT TYPES ARE CONVERTED TO `Promisify<Object>`
+    scientific:
+    {
+        pow(x: number, y: number): Promise<number>;
+        sqrt(x: number): Promise<number>;
+        log(x: number, y: number): Promise<number>;
+    };
+    statistics:
+    {
+        mean(...elems: number[]): Promise<number>;
+        stdev(...elems: number[]): Promise<number>;
+    };
+};
 ```
