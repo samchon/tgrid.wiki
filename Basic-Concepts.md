@@ -40,13 +40,13 @@ As I've mentioned in the interface section, server provides the four arithmetic 
 
 #### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/server.ts)
 ```typescript
-import { WebServer } from "tgrid/protocol/web";
+import { WebServer, WebAcceptor } from "tgrid/protocol/web";
 import { Calculator } from "./internal/Calculator";
 
 function main(): void
 {
-    let server = new WebServer();
-    server.open(10101, async acceptor =>
+    let server: WebServer = new WebServer();
+    server.open(10101, async (acceptor: WebAcceptor) =>
     {
         await acceptor.accept();
         await acceptor.listen(new Calculator());
@@ -61,6 +61,7 @@ To call functions in the server, client should get [Driver](#13-driver) instance
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocol/web";
+import { Promisify } from "tgrid/base";
 import { ICalculator } from "./internal/ICalculator";
 
 async function main(): Promise<void>
@@ -69,11 +70,11 @@ async function main(): Promise<void>
     // PREPARES
     //----
     // DO CONNECT
-    let connector = new WebConnector();
+    let connector: WebConnector = new WebConnector();
     await connector.connect("ws://127.0.0.1:10101");
 
     // GET DRIVER
-    let calc = connector.getDriver<ICalculator>();
+    let calc: Promisify<ICalculator> = connector.getDriver<ICalculator>();
 
     //----
     // CALL FUNCTIONS
@@ -190,13 +191,13 @@ Nothing to be changed in the server implementation. Just keep configuring the `C
 
 #### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
 ```typescript
-import { WebServer } from "tgrid/protocol/web";
+import { WebServer, WebAcceptor } from "tgrid/protocol/web";
 import { Calculator } from "./internal/Calculator";
 
 function main(): void
 {
     let server = new WebServer();
-    server.open(10102, async acceptor =>
+    server.open(10102, async (acceptor: WebAcceptor) =>
     {
         await acceptor.accept();
         await acceptor.listen(new Calculator());
@@ -211,6 +212,7 @@ Any special description is required? Just enjoy the code `\o/`.
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocol/web";
+import { Promisify } from "tgrid/base";
 import { ICalculator } from "./internal/ICalculator";
 
 async function main(): Promise<void>
@@ -219,11 +221,11 @@ async function main(): Promise<void>
     // PREPARES
     //----
     // DO CONNECT
-    let connector = new WebConnector();
+    let connector: WebConnector = new WebConnector();
     await connector.connect("ws://127.0.0.1:10102");
 
     // GET DRIVER
-    let calc = connector.getDriver<ICalculator>();
+    let calc: Promisify<ICalculator> = connector.getDriver<ICalculator>();
     
     //----
     // CALL FUNCTIONS

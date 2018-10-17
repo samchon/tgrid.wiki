@@ -7,6 +7,7 @@
 - [Basic Concepts](Basic-Concepts)
   - [Concepts](Basic-Concepts#1-concepts)
   - [Call Function](Basic-Concepts#2-call-function)
+    - [Promisify](Basic-Concepts#advanced-training)
   - [Hierarchical Call](Basic-Concepts#3-hierarchical-call)
 - [Protocol](Protocol)
   - [Web Socket](Protocol#1-web-socket)
