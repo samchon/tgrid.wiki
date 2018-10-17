@@ -1,7 +1,7 @@
 ## Outline
 - [Introduction](Home)
-- [Why TGrid?](Home#why-tgrid)
-- [Related Projects](Home#related-projects)
+- [Installation](Home#installation)
+- [References](Home#references)
 
 ## Tutorial
 - [Basic Concepts](Basic-Concepts)

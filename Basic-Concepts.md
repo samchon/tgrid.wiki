@@ -8,12 +8,15 @@
 
 
 ## 2. Call Function
+To understand how to handle remote functions, I provide an example code that is an implementation of a *Remote Calculator*. Server provides the simple (the four fundamental) arithmetic operations and clients use those operations.
+
+  - Server: Provide operations.
+  - Client: Use those operations.
+
 ### 2.1. Interface
-To understand how to handle remote functions, I provide an example code that is an implementation of a *Remote Calculator*. It provides the simple (the four fundamental) arithmetic operations.
+The interface `ICalculator` defines which operations are provided from server to client. Someone who smart already noticed what the `ICallculator` is for. Yes, it would be [Driver](#13-driver) in client system. The class `Calculator` is implementation of those operations and it would be the [Listener](#12-listener) in server system.
 
-The interface `ICalculator` defines those operations provided from server to client. The class `Calculator` is the implementation used in the server.
-
-  - `ICalculator` -> be [Drvier](#13-driver)
+  - `ICalculator` -> be [Driver](#13-driver)
   - `Calculator` -> be [Listener](#12-listener)
 
 #### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/internal/ICalculator.ts)
@@ -53,7 +56,7 @@ main();
 ```
 
 ### 2.3. Client
-
+To call functions in the server, client should get [Driver](#13-driver) instance. Following the below implementation code, you can see the program initialize a [Driver](#13-driver) instance by using that method; `connector.getDriver<ICalculator>()`. After that, the program calls functions in the server with the [Driver](#13-driver) instance and `await` statement. 
 
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/client.ts)
 ```typescript
@@ -78,7 +81,7 @@ async function main(): Promise<void>
     // CALL FUNCTIONS WITH AWAIT SYMBOL
     console.log("1 + 3 =", await calc.plus(1, 3));
     console.log("7 - 4 =", await calc.minus(7, 4));
-    console.log("8 x 9 =", await calc.plus(8, 9));
+    console.log("8 x 9 =", await calc.multiplies(8, 9));
 
     // TO CATCH EXCEPTION IS ALSO POSSIBLE
     try 
@@ -87,7 +90,7 @@ async function main(): Promise<void>
     }
     catch (err)
     {
-        console.log("4 / 0 =", err.message);
+        console.log("4 / 0 -> Error:", err.message);
     }
 
     //----
@@ -97,6 +100,43 @@ async function main(): Promise<void>
 }
 main();
 ```
+
+> ### Advanced Training
+> Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getDriver()`. Let's see the definition.
+> 
+> ```typescript
+> declare class WebConnector
+> {
+>     public getDriver<T extends object>(): Promisify<T>;
+> }
+>
+> declare type Promisify<T extends object> =
+> {
+>     [P in keyof T]: T[P] extends (...args: any[]) => any
+>         ? PromisifyFunc<T[P]>
+>         : T[P] extends object
+>             ? Promisify<T[P]>
+> 			  : never;
+> };
+> declare type PromisifyFunc<T extends (...args: any[]) => any> =
+>     T extends (...args: infer Params) => infer Ret
+>         ? Ret extends Promise<any>
+>             ? (...args: Params) => Ret
+>             : (...args: Params) => Promise<Ret>
+>         : never;
+> ```
+> 
+> As you see, return type of `WebConnector.getDriver()` is not `T`, but `Promisify<T>`. The `Promisify` type converts all functions to return `Promise<T>` typed value. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
+> 
+> ```typescript
+> type Promisify<ICalculator> =
+> {
+>     plus(x: number, y: number): Promise<number>;
+>     minus(x: number, y: number): Promise<number>;
+>     multiplies(x: number, y: number): Promise<number>;
+>     divides(x: number, y: number): Promise<number>;
+> }
+> ```
 
 
 
@@ -166,6 +206,8 @@ main();
 ```
 
 ### 3.3. Client
+Any special description is required? Just enjoy the code `\o/`.
+
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocol/web";
