@@ -4,10 +4,10 @@
 - [Related Projects](Home#related-projects)
 
 ## Tutorial
-- [Basic Concepts](tutorial/basic)
-  - [Concepts](tutorial/basic#1-concepts)
-  - [Call Function](tutorial/basic#2-call-function)
-  - [Composite Call](tutorial/basic#3-composite-call)
+- [Basic Concepts](Tutorial-Basic)
+  - [Concepts](Tutorial-Basic#1-concepts)
+  - [Call Function](Tutorial-Basic#2-call-function)
+  - [Composite Call](Tutorial-Basic#3-composite-call)
 - [Protocol](Tutorial-Protocol)
   - [Web Socket](Tutorial-Protocol-Web)
   - [Worker](Tutorial-Protocol-Worker)
