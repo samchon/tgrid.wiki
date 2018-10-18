@@ -46,7 +46,7 @@ import { Calculator } from "./internal/Calculator";
 function main(): void
 {
     let server: WebServer = new WebServer();
-    server.open(10101, async (acceptor: WebAcceptor) =>
+    await server.open(10101, async (acceptor: WebAcceptor) =>
     {
         await acceptor.accept();
         await acceptor.listen(new Calculator());
@@ -166,7 +166,7 @@ import { Calculator } from "./internal/Calculator";
 function main(): void
 {
     let server: WebServer = new WebServer();
-    server.open(10102, async (acceptor: WebAcceptor) =>
+    await server.open(10102, async (acceptor: WebAcceptor) =>
     {
         await acceptor.accept();
         await acceptor.listen(new Calculator());
