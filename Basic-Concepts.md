@@ -43,7 +43,7 @@ As I've mentioned in the interface section, server provides the four arithmetic 
 import { WebServer, WebAcceptor } from "tgrid/protocol/web";
 import { Calculator } from "./internal/Calculator";
 
-function main(): void
+async function main(): Promise<void>
 {
     let server: WebServer = new WebServer();
     await server.open(10101, async (acceptor: WebAcceptor) =>
@@ -163,7 +163,7 @@ Nothing to be changed in the server implementation. Just keep configuring the `C
 import { WebServer, WebAcceptor } from "tgrid/protocol/web";
 import { Calculator } from "./internal/Calculator";
 
-function main(): void
+async function main(): Promise<void>
 {
     let server: WebServer = new WebServer();
     await server.open(10102, async (acceptor: WebAcceptor) =>
@@ -212,6 +212,16 @@ async function main(): Promise<void>
     console.log("Mean (1, 2, 3, 4) =",   await calc.statistics.mean(1, 2, 3, 4));
     console.log("Stdev. (1, 2, 3, 4) =", await calc.statistics.stdev(1, 2, 3, 4));
 
+    // TO CATCH EXCEPTION IS STILL POSSIBLE
+    try
+    {
+        await calc.scientific.sqrt(-4);
+    }
+    catch (err)
+    {
+        console.log("SQRT (-4) -> Error:", err.message);
+    }
+
     //----
     // TERMINATE
     //----
@@ -248,7 +258,7 @@ declare type Promisify<T extends object=
         ? PromisifyFunc<T[P]>
         : T[P] extends object
             ? Promisify<T[P]>
-			  : never;
+              : never;
 };
 declare type PromisifyFunc<T extends (...args: any[]) =any=
     T extends (...args: infer Params) =infer Ret
