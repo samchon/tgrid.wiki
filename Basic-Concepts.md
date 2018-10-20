@@ -72,6 +72,7 @@ async function main(): Promise<void>
     // DO CONNECT
     let connector: WebConnector = new WebConnector();
     await connector.connect("ws://127.0.0.1:10101");
+    await connector.wait();
 
     // GET DRIVER
     let calc: Promisify<ICalculator> = connector.getDriver<ICalculator>();
@@ -192,6 +193,7 @@ async function main(): Promise<void>
     // DO CONNECT
     let connector: WebConnector = new WebConnector();
     await connector.connect("ws://127.0.0.1:10102");
+    await connector.wait();
 
     // GET DRIVER
     let calc: Promisify<ICalculator> = connector.getDriver<ICalculator>();
@@ -233,7 +235,7 @@ main();
 
 
 
-## 4. Advanced Training
+## 4. Promisify
 Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getDriver()`. Let's see the definition.
 
 ```typescript

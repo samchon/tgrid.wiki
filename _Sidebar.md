@@ -8,7 +8,7 @@
   - [Concepts](Basic-Concepts#1-concepts)
   - [Call Function](Basic-Concepts#2-call-function)
   - [Hierarchical Call](Basic-Concepts#3-hierarchical-call)
-  - [Promisify](Basic-Concepts#4-advanced-training)
+  - [Promisify](Basic-Concepts#4-promisify)
 - [Protocol](Protocol)
   - [Web Socket](Protocol#1-web-socket)
   - [Worker](Protocol#2-worker)
@@ -17,4 +17,4 @@
 
 ## Appendix
 - [Roadmap](Roadmap)
-- [Release Notes](https://github.com/samchon/tstl/releases)
+- [Release Notes](https://github.com/samchon/tgrid/releases)
