@@ -1,8 +1,50 @@
 ## 1. Concepts
-### 1.1. Communicator
-### 1.2. Listener
-### 1.3. Driver
+![Sequence Diagram](images/concepts/sequence.png)
 
+### 1.1. Communicator
+Communicator for remote systems.
+
+The `Communicator` is an object taking full charge of network communications and being a bridge between `Controller` and `Provider`. Sequence of the remote function calls are such below:
+
+Step | System A | System B
+----:|----------|----------
+1    | User calls a function in a `Controller` | 
+2    | `Communicator` informs it to **System B**.
+3    | | `Communicator` gets the message.
+4    | | `Communicator` calls a function in the `Provider`.
+5    | | `Communicator` delivers the retured value to **System A**.
+6    | `Communicator` gets the returned value.
+7    | `Controller` returns the delivered value.
+
+### 1.2. Provider
+Provider for remote system.
+
+`Provider` is an object *providing functions* to remote system. Functions in the `Provider` object are provided to the remote system through the `Communicators`. The otherside can call those functions by using the `Controller`.
+
+```typescript
+class Calculator // Can be a "Provider"
+{
+    plus(x: number, y: number): number;
+    minus(x: number, y: number): number;
+    multiplies(x: number, y: number): number;
+    divides(x: number, y: number): number;
+}
+```
+
+### 1.3. Controller
+Controller for remote system.
+
+The `Controller` is a controller who can call remote functions, provided from the remote system. To call a function in a `Controller`, it means to call a matched function in the remote system's `Provider` object.
+
+```typescript
+interface ICalculator // Can be a "Controller"
+{
+    plus(x: number, y: number): Promise<number>;
+    minus(x: number, y: number): Promise<number>;
+    multiplies(x: number, y: number): Promise<number>;
+    divides(x: number, y: number): Promise<number>;
+}
+```
 
 
 
@@ -14,10 +56,10 @@ To understand how to handle remote functions, I provide an example code that is 
   - Client: Use those operations.
 
 ### 2.1. Interface
-The interface `ICalculator` defines which operations are provided from server to client. Someone who smart already noticed what the `ICallculator` is for. Yes, it would be [Driver](#13-driver) in client system. The class `Calculator` is implementation of those operations and it would be the [Listener](#12-listener) in server system.
+The interface `ICalculator` defines which operations are provided from server to client. Someone who smart already noticed what the `ICallculator` is for. Yes, it would be [Controller](#13-controller) in client system. The class `Calculator` is implementation of those operations and it would be the [Provider](#12-provider) in server system.
 
-  - `ICalculator` -> be [Driver](#13-driver)
-  - `Calculator` -> be [Listener](#12-listener)
+  - `ICalculator` -> be [Controller](#13-controller)
+  - `Calculator` -> be [Provider](#12-provider)
 
 #### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/internal/ICalculator.ts)
 ```typescript
@@ -36,7 +78,7 @@ Click upper link to read the implementation code.
 ```
 
 ### 2.2. Server
-As I've mentioned in the interface section, server provides the four arithmetic operations to client(s). Clients may request those operations and server may replies solutions of them. Thus, the server configures the `Calculator` to be [Listener](#12-listener).
+As I've mentioned in the interface section, server provides the four arithmetic operations to client(s). Clients may request those operations and server may replies solutions of them. Thus, the server configures the `Calculator` to be [Provider](#12-provider).
 
 #### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/server.ts)
 ```typescript
@@ -56,7 +98,7 @@ main();
 ```
 
 ### 2.3. Client
-To call functions in the server, client should get [Driver](#13-driver) instance. Following the below implementation code, you can see the program initialize a [Driver](#13-driver) instance by using that method; `connector.getDriver<ICalculator>()`. After that, the program calls functions in the server with the [Driver](#13-driver) instance and `await` statement. 
+To call functions in the server, client should get [Controller](#13-controller) instance. Following the below implementation code, you can see the program initialize a [Controller](#13-controller) instance by using that method; `connector.getController<ICalculator>()`. After that, the program calls functions in the server with the [Controller](#13-controller) instance and `await` statement. 
 
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/client.ts)
 ```typescript
@@ -74,8 +116,8 @@ async function main(): Promise<void>
     await connector.connect("ws://127.0.0.1:10101");
     await connector.wait();
 
-    // GET DRIVER
-    let calc: Promisify<ICalculator> = connector.getDriver<ICalculator>();
+    // GET CONTROLLER
+    let calc: Promisify<ICalculator> = connector.getController<ICalculator>();
 
     //----
     // CALL FUNCTIONS
@@ -157,7 +199,7 @@ Click upper link to read the implementation code.
 ```
 
 ### 3.2. Server
-Nothing to be changed in the server implementation. Just keep configuring the `Calculator` to be [Listener](#12-listener).
+Nothing to be changed in the server implementation. Just keep configuring the `Calculator` to be [Provider](#12-provider).
 
 #### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/server.ts)
 ```typescript
@@ -196,7 +238,7 @@ async function main(): Promise<void>
     await connector.wait();
 
     // GET DRIVER
-    let calc: Promisify<ICalculator> = connector.getDriver<ICalculator>();
+    let calc: Promisify<ICalculator> = connector.getController<ICalculator>();
     
     //----
     // CALL FUNCTIONS
@@ -246,12 +288,12 @@ main();
 
 
 ## 4. Promisify
-Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getDriver()`. Let's see the definition.
+Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getController()`. Let's see the definition.
 
 ```typescript
 declare class WebConnector
 {
-    public getDriver<T extends object>(): Promisify<T>;
+    public getController<T extends object>(): Promisify<T>;
 }
 
 declare type Promisify<T extends object=
@@ -270,7 +312,7 @@ declare type PromisifyFunc<T extends (...args: any[]) =any=
         : never;
 ```
 
-As you see, return type of `WebConnector.getDriver()` is not `T`, but `Promisify<T>`. The `Promisify` type converts all functions to return `Promise<T>` typed value. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
+As you see, return type of `WebConnector.getController()` is not `T`, but `Promisify<T>`. The `Promisify` type converts all functions to return `Promise<T>` typed value. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
 
 ```typescript
 type ICalculator = 
