@@ -1,20 +1,10 @@
 ## 1. Concepts
-![Sequence Diagram](images/concepts/sequence.png)
-
 ### 1.1. Communicator
 Communicator for remote systems.
 
-The `Communicator` is an object taking full charge of network communications and being a bridge between `Controller` and `Provider`. Sequence of the remote function calls are such below:
+The `Communicator` is an object taking full charge of network communications and being a bridge between `Controller` and `Provider`. Sequence of the remote function calls are like such below:
 
-Step | System A | System B
-----:|----------|----------
-1    | User calls a function in a `Controller` | 
-2    | `Communicator` informs it to **System B**.
-3    | | `Communicator` gets the message.
-4    | | `Communicator` calls a function in the `Provider`.
-5    | | `Communicator` delivers the retured value to **System A**.
-6    | `Communicator` gets the returned value.
-7    | `Controller` returns the delivered value.
+![Sequence Diagram](images/concepts/sequence.png)
 
 ### 1.2. Provider
 Provider for remote system.
