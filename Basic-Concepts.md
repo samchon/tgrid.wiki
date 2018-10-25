@@ -227,7 +227,7 @@ async function main(): Promise<void>
     await connector.connect("ws://127.0.0.1:10102");
     await connector.wait();
 
-    // GET DRIVER
+    // GET CONTROLLER
     let calc: Promisify<ICalculator> = connector.getController<ICalculator>();
     
     //----
