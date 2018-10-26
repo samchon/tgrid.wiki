@@ -6,7 +6,7 @@
 ## Tutorial
 - [Basic Concepts](Basic-Concepts)
   - [Concepts](Basic-Concepts#1-concepts)
-  - [Call Function](Basic-Concepts#2-call-function)
+  - [Remote Function Call](Basic-Concepts#2-call-function)
   - [Hierarchical Call](Basic-Concepts#3-hierarchical-call)
   - [Promisify](Basic-Concepts#4-promisify)
 - [Protocol](Protocol)
