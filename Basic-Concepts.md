@@ -2,7 +2,7 @@
 ### 1.1. Communicator
 Communicator for remote systems.
 
-The `Communicator` is an object taking full charge of network communications and being a bridge between `Controller` and `Provider`. Sequence of the remote function calls are like such below:
+The `Communicator` is an object taking full charge of network communications and being a bridge between `Controller` and `Provider`. Sequence of the remote function call is like such below:
 
 ![Sequence Diagram](images/concepts/sequence.png)
 
@@ -39,7 +39,7 @@ interface ICalculator // Can be a "Controller"
 
 
 
-## 2. Call Function
+## 2. Remote Function Call
 To understand how to handle remote functions, I provide an example code that is an implementation of a *Remote Calculator*. Server provides the simple (the four fundamental) arithmetic operations and clients use those operations.
 
   - Server: Provide operations.
@@ -88,12 +88,12 @@ main();
 ```
 
 ### 2.3. Client
-To call functions in the server, client should get [Controller](#13-controller) instance. Following the below implementation code, you can see the program initialize a [Controller](#13-controller) instance by using that method; `connector.getController<ICalculator>()`. After that, the program calls functions in the server with the [Controller](#13-controller) instance and `await` statement. 
+To call functions in the server, client should get [Controller](#13-controller) instance. Following the below implementation code, you can see the program initialize a [Controller](#13-controller) instance by using that method; `connector.getDriver<ICalculator>()`. After that, the program calls functions in the server with the [Controller](#13-controller) instance and `await` statement. 
 
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocol/web";
-import { Promisify } from "tgrid/base";
+import { Driver } from "tgrid/base";
 import { ICalculator } from "./internal/ICalculator";
 
 async function main(): Promise<void>
@@ -107,7 +107,7 @@ async function main(): Promise<void>
     await connector.wait();
 
     // GET CONTROLLER
-    let calc: Promisify<ICalculator> = connector.getController<ICalculator>();
+    let calc: Driver<ICalculator> = connector.getDriver<ICalculator>();
 
     //----
     // CALL FUNCTIONS
@@ -145,7 +145,7 @@ main();
 
 
 
-## 3. Hierarchical Call
+## 3. Remote Object Call
 Until now, we've only handled singular objects which do not have any hierarchical structure. Functions have always defined in the top level. However, imagine a situation; you're preparing a remote system who has enormous features. Because of too many features, you should consider the hierarchical structure.
 
 In that case, how should you do that? Answer of **TGrid** is simple and clear. *Just Do It*. Define the interface to have the hierarchical structure like below. That's all.
@@ -214,7 +214,7 @@ Any special description is required? Just enjoy the code `\o/`.
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/server.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocol/web";
-import { Promisify } from "tgrid/base";
+import { Driver } from "tgrid/base";
 import { ICalculator } from "./internal/ICalculator";
 
 async function main(): Promise<void>
@@ -228,7 +228,7 @@ async function main(): Promise<void>
     await connector.wait();
 
     // GET CONTROLLER
-    let calc: Promisify<ICalculator> = connector.getController<ICalculator>();
+    let calc: Driver<ICalculator> = connector.getDriver<ICalculator>();
     
     //----
     // CALL FUNCTIONS
@@ -277,14 +277,17 @@ main();
 
 
 
-## 4. Promisify
-Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getController()`. Let's see the definition.
+## 4. Driver
+Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getDriver()`. Let's see the definition.
 
 ```typescript
 declare class WebConnector
 {
-    public getController<T extends object>(): Promisify<T>;
+    public getDriver<T extends object>(): Driver<T>;
 }
+
+declare type Driver<Controller extends object> 
+    = Promisify<Controller>;
 
 declare type Promisify<T extends object=
 {
@@ -297,12 +300,12 @@ declare type Promisify<T extends object=
 declare type PromisifyFunc<T extends (...args: any[]) =any=
     T extends (...args: infer Params) =infer Ret
         ? Ret extends Promise<any>
-            ? (...args: Params) =Ret
-            : (...args: Params) =Promise<Ret>
+            ? (...args: Params) = Ret
+            : (...args: Params) = Promise<Ret>
         : never;
 ```
 
-As you see, return type of `WebConnector.getController()` is not `T`, but `Promisify<T>`. The `Promisify` type converts all functions to return `Promise<T>` typed value. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
+As you see, return type of `WebConnector.getDriver()` is not `T`, but `Driver<T>`. The `Driver` type converts all functions to return `Promise<T>` typed value. By the `Driver` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
 
 ```typescript
 type ICalculator = 
@@ -325,7 +328,7 @@ type ICalculator =
     };
 };
 
-type Promisify<ICalculator> =
+type Driver<ICalculator> = 
 {
     // FUNCTIONS TO RETURN PROMISE TYPE
     plus(x: number, y: number): Promise<number>;
@@ -333,7 +336,7 @@ type Promisify<ICalculator> =
     multiplies(x: number, y: number): Promise<number>;
     divides(x: number, y: number): Promise<number>;
 
-    // OBJECT TYPES ARE CONVERTED TO `Promisify<Object>`
+    // OBJECT TYPES ARE CONVERTED TO `Driver<Object>`
     scientific:
     {
         pow(x: number, y: number): Promise<number>;

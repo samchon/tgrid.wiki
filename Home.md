@@ -6,9 +6,10 @@
 [![Chat on Gitter](https://badges.gitter.im/samchon/tgrid.svg)](https://gitter.im/samchon/tgrid?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
 
 **TGrid** is a tiny framework for *Grid Computing in TypeScript*, using such concepts.
-  - *ROC*: Remote Object Call
   - *RFC*: Remote Function Call
+  - *ROC*: Remote Object Call
   - *OON*: Object Oriented Network
+    - Promise Pattern (`async` & `await`)
 
 Following paradigm of the **TGrid**, you can compose real-time network communication systems very easily. Consider that system nodes are correspondent with objects. All you have to do is just calling functions in those objects with a special symbol `await`.
 
@@ -55,7 +56,7 @@ async function main(): Promise<void>
     await connector.connect("ws://127.0.0.1:9999");
     await connector.wait();
 
-    let v = connector.getController<Vector<number>>();
+    let v = connector.getDriver<Vector<number>>();
     for (let i: number = 0; i < 5; ++i)
         await v.push_back(i);
 
