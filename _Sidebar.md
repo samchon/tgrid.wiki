@@ -6,8 +6,8 @@
 ## Tutorial
 - [Basic Concepts](Basic-Concepts)
   - [Terms](Basic-Concepts#1-concepts)
-  - [Remote Function Call](Basic-Concepts#2-call-function)
-  - [Remote Object Call](Basic-Concepts#3-hierarchical-call)
+  - [Function Call](Basic-Concepts#2-call-function)
+  - [Object Call](Basic-Concepts#3-hierarchical-call)
   - [Promisify](Basic-Concepts#4-promisify)
 - [Protocol](Protocol)
   - [Web Socket](Protocol#1-web-socket)
