@@ -29,10 +29,10 @@ The `Controller` is a controller who can call remote functions, provided from th
 ```typescript
 interface ICalculator // Can be a "Controller"
 {
-    plus(x: number, y: number): Promise<number>;
-    minus(x: number, y: number): Promise<number>;
-    multiplies(x: number, y: number): Promise<number>;
-    divides(x: number, y: number): Promise<number>;
+    plus(x: number, y: number):number;
+    minus(x: number, y: number):number;
+    multiplies(x: number, y: number):number;
+    divides(x: number, y: number):number;
 }
 ```
 
