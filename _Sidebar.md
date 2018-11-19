@@ -9,10 +9,10 @@
   - [Remote Function Call](Basic-Concepts#2-remote-function-call)
   - [Remote Object Call](Basic-Concepts#3-remote-object-call)
   - [Driver](Basic-Concepts#4-driver)
-- [Protocol](Protocol)
+- Protocol
   - [Web Socket](Web-Socket)
   - [Worker](Worker)
-  - [Custom Protocol](Custom-Protocol)
+  - Custom Protocol
 - Template
   - External System
   - Parallel System
