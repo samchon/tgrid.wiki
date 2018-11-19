@@ -10,10 +10,10 @@
   - [Remote Object Call](Basic-Concepts#3-remote-object-call)
   - [Driver](Basic-Concepts#4-driver)
 - [Protocol](Protocol)
-  - [Web Socket](Protocol#1-web-socket)
-  - [Worker](Protocol#2-worker)
-  - [Custom Protocol](Protocol#3-custom-protocol)
-- [Template](Template)
+  - [Web Socket](Web-Socket)
+  - [Worker](Worker)
+  - [Custom Protocol](Custom-Protocol)
+- Template
   - External System
   - Parallel System
   - Distributed System
