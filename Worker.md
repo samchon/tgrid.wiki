@@ -12,6 +12,7 @@ class WorkerServer<Provider extends object = {}>
 class CommunicatorBase<Provider extends object>
 {
     public getDriver<Controller extends object>(): Driver<Controller>;
+    public join(): Promise<void>;
 }
 ```
 
