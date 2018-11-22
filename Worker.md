@@ -88,7 +88,7 @@ export class SharedWorkerConnector<Provider extends object = {}>
 
 
 ### 4.2. Imitate Thread with Worker & Mutex
-#### [`examples/thread/child.ts`]((https://github.com/samchon/tgrid-examples/tree/master/src/thread/child.ts)
+#### [`examples/thread/child.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/thread/child.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocol/worker";
 import { Driver } from "tgrid/base";
