@@ -72,3 +72,8 @@ export class SharedWorkerConnector<Provider extends object = {}>
     public static compile(content: string): string;
 }
 ```
+
+## 4. Examples
+### 4.1. Worker with compilation
+### 4.2. Imitate Thread with Worker & Mutex
+### 4.3. Chat Application with Shared Worker
