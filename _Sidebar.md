@@ -8,7 +8,7 @@
   - [Concepts](Basic-Concepts#1-concepts)
   - [Remote Function Call](Basic-Concepts#2-remote-function-call)
   - [Remote Object Call](Basic-Concepts#3-remote-object-call)
-  - [Driver](Basic-Concepts#4-driver)
+  - [Advanced Training](Basic-Concepts#4-advanced-training)
 - Protocol
   - [Web Socket](Web-Socket)
   - [Worker](Worker)

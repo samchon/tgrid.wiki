@@ -9,7 +9,7 @@ The `Communicator` is an object taking full charge of network communications and
 ### 1.2. Provider
 Provider for remote system.
 
-`Provider` is an object *providing functions* to remote system. Functions in the `Provider` object are provided to the remote system through the `Communicators`. The otherside can call those functions by using the `Controller`.
+`Provider` is an object *providing functions* to remote system. Functions in the `Provider` object are provided to the remote system through the `Communicators`. The remote system can call those functions by using the `Driver<Controller>`.
 
 ```typescript
 class Calculator // Can be a "Provider"
@@ -22,18 +22,33 @@ class Calculator // Can be a "Provider"
 ```
 
 ### 1.3. Controller
-Controller for remote system.
+Controller (with Driver) for remote system.
 
-The `Controller` is a controller who can call remote functions, provided from the remote system. To call a function in a `Controller`, it means to call a matched function in the remote system's `Provider` object.
+The `Controller` is an interface who defines provided functions from the remote system. The `Driver` is an object who makes to call remote functions, defined in the `Controller` and provided by `Provider` in the remote system, possible.
+
+In other words, calling a functions in the `Driver<Controller>`, it means to call a matched function in the remote system's `Provider` object.
+
+  - `Controller`: Definition only
+  - `Driver`: Remote Function Call
 
 ```typescript
-interface ICalculator // Can be a "Controller"
+// Can be a "Controller"
+interface ICalculator
 {
-    plus(x: number, y: number):number;
-    minus(x: number, y: number):number;
-    multiplies(x: number, y: number):number;
-    divides(x: number, y: number):number;
+    plus(x: number, y: number): number;
+    minus(x: number, y: number): number;
+    multiplies(x: number, y: number): number;
+    divides(x: number, y: number): number;
 }
+
+// Driver makes remote function call possible
+type Driver<ICalculator> = 
+{
+    plus(x: number, y: number): Promise<number>;
+    minus(x: number, y: number): Promise<number>;
+    multiplies(x: number, y: number): Promise<number>;
+    divides(x: number, y: number): Promise<number>;
+};
 ```
 
 
@@ -277,19 +292,23 @@ main();
 
 
 
-## 4. Driver
-Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program writes the `await` statement; why? The reason is on the return type of `WebConnector.getDriver()`. Let's see the definition.
+## 4. Advanced Training
+Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program is using the `await` statement to all remote funtion calls. Can you explain why? 
+
+Well, if you're smart to remember the `Driver`, you may answer "the reason is on the Drvier". It's right, the reason is on the `Driver`. Then let's study how the `Driver` converted return type of remote functions to be promisified.
 
 ```typescript
 declare class WebConnector
 {
-    public getDriver<T extends object>(): Driver<T>;
+    public getDriver<Controller extends object>(): Driver<T>;
 }
 
-declare type Driver<Controller extends object> 
-    = Promisify<Controller>;
+declare class Driver<Controller extends object> 
+    extends Proxy<Promisify<Controller>> 
+{
+}
 
-declare type Promisify<T extends object=
+declare type Promisify<T extends object> =
 {
     [P in keyof T]: T[P] extends (...args: any[]) =any
         ? PromisifyFunc<T[P]>
@@ -305,7 +324,7 @@ declare type PromisifyFunc<T extends (...args: any[]) =any=
         : never;
 ```
 
-As you see, return type of `WebConnector.getDriver()` is not `T`, but `Driver<T>`. The `Driver` type converts all functions to return `Promise<T>` typed value. By the `Driver` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
+As you see, the `Driver` type converts all functions to return `Promise<T>` typed value using the `Promisify` type. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
 
 ```typescript
 type ICalculator = 
@@ -328,7 +347,7 @@ type ICalculator =
     };
 };
 
-type Driver<ICalculator> = 
+type Promisify<ICalculator> = 
 {
     // FUNCTIONS TO RETURN PROMISE TYPE
     plus(x: number, y: number): Promise<number>;
