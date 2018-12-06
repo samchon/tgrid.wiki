@@ -9,9 +9,9 @@
   - [Remote Function Call](Basic-Concepts#2-remote-function-call)
   - [Remote Object Call](Basic-Concepts#3-remote-object-call)
   - [Advanced Training](Basic-Concepts#4-advanced-training)
-- Protocol
+- Protocols
   - [Web Socket](Web-Socket)
-  - [Worker](Worker)
+  - [Workers](Workers)
   - Custom Protocol
 - Template
   - External System
