@@ -308,20 +308,22 @@ declare class Driver<Controller extends object>
 {
 }
 
-declare type Promisify<T extends object> =
-{
-    [P in keyof T]: T[P] extends (...args: any[]) =any
-        ? PromisifyFunc<T[P]>
-        : T[P] extends object
-            ? Promisify<T[P]>
-              : never;
-};
-declare type PromisifyFunc<T extends (...args: any[]) =any=
-    T extends (...args: infer Params) =infer Ret
-        ? Ret extends Promise<any>
-            ? (...args: Params) = Ret
-            : (...args: Params) = Promise<Ret>
-        : never;
+declare type Promisify<Instance extends object> = 
+    // IS FUNCTION?
+    Instance extends (...args: any[]) => any
+        ? Instance extends (...args: infer Params) => infer Ret
+            ? Ret extends Promise<any>
+                ? (...args: Params) => Ret
+                : (...args: Params) => Promise<Ret>
+            : never
+    : 
+    { // IS OBJECT?
+        [P in keyof Instance]: Instance[P] extends (...args: any[]) => any
+            ? Promisify<Instance[P]>
+            : Instance[P] extends object
+                ? Promisify<Instance[P]>
+                : never;
+    };
 ```
 
 As you see, the `Driver` type converts all functions to return `Promise<T>` typed value using the `Promisify` type. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
