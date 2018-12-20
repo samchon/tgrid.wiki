@@ -87,7 +87,7 @@ As I've mentioned in the interface section, server provides the four arithmetic 
 
 #### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/server.ts)
 ```typescript
-import { WebServer, WebAcceptor } from "tgrid/protocol/web";
+import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { Calculator } from "./internal/Calculator";
 
 async function main(): Promise<void>
@@ -107,8 +107,8 @@ To call functions in the server, client should get [Controller](#13-controller) 
 
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/client.ts)
 ```typescript
-import { WebConnector } from "tgrid/protocol/web";
-import { Driver } from "tgrid/base";
+import { WebConnector } from "tgrid/protocols/web";
+import { Driver } from "tgrid/components";
 import { ICalculator } from "./internal/ICalculator";
 
 async function main(): Promise<void>
@@ -208,7 +208,7 @@ Nothing to be changed in the server implementation. Just keep configuring the `C
 
 #### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/server.ts)
 ```typescript
-import { WebServer, WebAcceptor } from "tgrid/protocol/web";
+import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { Calculator } from "./internal/Calculator";
 
 async function main(): Promise<void>
@@ -228,8 +228,8 @@ Any special description is required? Just enjoy the code `\o/`.
 
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/server.ts)
 ```typescript
-import { WebConnector } from "tgrid/protocol/web";
-import { Driver } from "tgrid/base";
+import { WebConnector } from "tgrid/protocols/web";
+import { Driver } from "tgrid/components";
 import { ICalculator } from "./internal/ICalculator";
 
 async function main(): Promise<void>
@@ -310,12 +310,12 @@ declare class Driver<Controller extends object>
 
 declare type Promisify<Instance extends object> = 
     // IS FUNCTION?
-    Instance extends (...args: any[]) => any
+    Instance extends Function
         ? Instance extends (...args: infer Params) => infer Ret
             ? Ret extends Promise<any>
                 ? (...args: Params) => Ret
                 : (...args: Params) => Promise<Ret>
-            : never
+            : (...args: any[]) => Promise<any>
     : 
     { // IS OBJECT?
         [P in keyof Instance]: Instance[P] extends (...args: any[]) => any
