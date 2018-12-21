@@ -1,57 +1,84 @@
 ## 1. Outline
+TGrid supports web socket protocol.
 
 
-## 2. Objects
+
+
+
+## 2. Definitions
 ### 2.1. WebServer
 ```typescript
-class WebServer
+namespace tgrid.protocols.web
 {
-    public constructor();
-    public constructor(cert: string, key: string);
+    export class WebServer
+    {
+        public readonly state: WebServer.State;
 
-    public open(port: number, cb: AcceptorCallback): Promise<void>;
-    public close(code?: number, reason?: string): Promise<void>;
+        public constructor();
+        public constructor(cert: string, key: string);
+
+        public open(port: number, cb: AcceptorCallback): Promise<void>;
+        public close(code?: number, reason?: string): Promise<void>;
+    }
+    type AcceptorCallback = (acceptor: WebAcceptor) => any;
 }
-type AcceptorCallback = (acceptor: WebAcceptor) => void;
 ```
 
 ### 2.2. WebAcceptor
 ```typescript
-class WebAcceptor extends CommunicatorBase
+namespace tgrid.protocols.web
 {
-    public accept
-        (
-            protocol?: string, 
-            allowOrigin?: string, 
-            cookies?: WebAcceptor.ICoookie[]
-        ): Promise<void>;
-    public reject(status?: number, reason?: number): Promise<void>;
-    
-    public listen<Provider extends object>
-        (provider: Provider): Promise<void>;
-    public close(): Promise<void>;
+    export class WebAcceptor extends components.CommunicatorBase
+    {
+        public readonly state: WebAcceptor.State;
+        public readonly path: string;
+        public readonly protocol: string;
+        public readonly extensions: string;
+
+        public accept
+            (
+                protocol?: string, 
+                allowOrigin?: string, 
+                cookies?: WebAcceptor.ICoookie[]
+            ): Promise<void>;
+        public reject(status?: number, reason?: number): Promise<void>;
+        
+        public listen<Provider extends object>
+            (provider?: Provider): Promise<void>;
+        
+        public close(): Promise<void>;
+    }
 }
 
-class CommunicatorBase<Provider extends object = {}>
+namespace tgrid.components
 {
-    public getDriver<Controller extends object>(): Driver<Controller>;
+    export class CommunicatorBase<Provider extends object>
+    {
+        join(): Promise<void>;
+        getDriver<Controller extends object>(): Driver<Controller>;
+    }
 }
 ```
 
 ### 2.3. WebConnector
 ```typescript
-class WebConnector<Provider extends object = {}>
-    extends CommunicatorBase<Provider>
+namespace tgrid.protocols.web
 {
-    public constructor();
-    public constructor(provider: Provider);
+    export class WebConnector<Provider extends object = {}>
+        extends components.CommunicatorBase<Provider>
+    {
+        public readonly state: WebConnector.State;
+        public readonly path: string;
+        public readonly protocol: string;
+        public readonly extensions: string;
 
-    public connect(url: string, protocols: string[]): Promise<void>;
-    public close(): Promise<void>;
-    
-    public wait(): Promise<void>;
-    public wait(ms: number): Promise<boolean>;
-    public wait(until: Date): Promise<boolean>;
+        public constructor();
+        public constructor(provider: Provider);
+
+        public connect(url: string, protocols: string[]): Promise<void>;
+        public wait(): Promise<void>;
+        public close(): Promise<void>;
+    }
 }
 ```
 
@@ -79,8 +106,8 @@ export interface IChatService
 
 #### [`examples/console-chat/server.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/console-chat/server.ts)
 ```typescript
-import { WebServer, WebAcceptor } from "tgrid/protocol/web";
-import { Driver } from "tgrid/base";
+import { WebServer, WebAcceptor } from "tgrid/protocols/web";
+import { Driver } from "tgrid/components";
 
 import { HashMap } from "tstl/container/HashMap";
 import { IChatPrinter } from "./internal/IChatPrinter";
@@ -96,6 +123,13 @@ class ChatService implements IChatService
     public constructor(driver: Driver<IChatPrinter>)
     {
         this.driver_ = driver;
+        this.name_ = null;
+    }
+
+    public destructor(): void
+    {
+        if (this.name_ !== null)
+            ChatService.participants_.erase(this.name_);
     }
 
     public setName(str: string): boolean
@@ -105,7 +139,7 @@ class ChatService implements IChatService
         
         // SET NAME AND ENROLL IT TO DICTIONARY
         this.name_ = str;
-        ChatService.participants_.emplace(this.name_, this.driver_);
+        ChatService.participants_.emplace(str, this.driver_);
 
         // INFORMS TRUE TO CLIENT
         return true;
@@ -132,10 +166,17 @@ async function main(): Promise<void>
     let server: WebServer = new WebServer();
     await server.open(10103, async (acceptor: WebAcceptor) =>
     {
-        let service = new ChatService(acceptor.getDriver());
+        // PREPARE DRIVER
+        let driver = acceptor.getDriver<IChatPrinter>();
+        let service = new ChatService(driver);
 
+        // HANDSHAKE
         await acceptor.accept();
         await acceptor.listen(service);
+        
+        // DESTRUCTOR
+        await acceptor.join();
+        service.destructor();
     });
 }
 main();
@@ -143,8 +184,8 @@ main();
 
 #### [`examples/console-chat/client.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/console-chat/client.ts)
 ```typescript
-import { WebConnector } from "tgrid/protocol/web";
-import { Driver } from "tgrid/base";
+import { WebConnector } from "tgrid/protocols/web";
+import { Driver } from "tgrid/components";
 
 import { Scanner } from "./internal/Scanner";
 import { IChatService } from "./internal/IChatService";

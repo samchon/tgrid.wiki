@@ -1,36 +1,52 @@
 ## 1. Outline
-
+TGrid supports workers for RFC.
 
 
 
 ## 2. Dedicated Worker
 ### 2.1. WorkerServer
 ```typescript
-class WorkerServer<Provider extends object = {}>
-    extends CommunicatorBase<Provider>
+namespace tgrid.protocols.workers
 {
-    public constructor();
-    public constructor(provider: Provider);
+    export class WorkerServer
+        extends components.CommunicatorBase
+    {
+        public readonly state: WorkerServer.State;
+        public readonly arguments: string[];
+
+        public constructor();
+
+        public open<Provider extends object>(provider?: Provider): Promise<void>;
+        public close(): Promise<void>;
+    }
 }
 
-class CommunicatorBase<Provider extends object>
+namespace tgrid.components
 {
-    public getDriver<Controller extends object>(): Driver<Controller>;
-    public join(): Promise<void>;
+    export class CommunicatorBase<Provider extends object>
+    {
+        public getDriver<Controller extends object>(): Driver<Controller>;
+        public join(): Promise<void>;
+    }
 }
 ```
 
 ### 2.2. WorkerConnector
 ```typescript
-class WorkerConnector<Provider extends object = {}>
-    extends CommunicatorBase<Provider>
+namespace tgrid.protocols.workers
 {
-    public constructor();
-    public constructor(provider: Provider);
+    export class WorkerConnector<Provider extends object = {}>
+        extends components.CommunicatorBase<Provider>
+    {
+        public readonly state: WorkerConnector.State;
 
-    public compile(content: string): Promise<void>;
-    public connect(jsFile: string): Promise<void>;
-    public close(): Promise<void>;
+        public constructor(provider?: Provider);
+
+        public compile(content: string, ...args: string[]): Promise<void>;
+        public connect(jsFile: string, ...args: string[]): Promise<void>;
+        public wait(): Promise<void>;
+        public close(): Promise<void>;
+    }
 }
 ```
 
@@ -40,43 +56,66 @@ class WorkerConnector<Provider extends object = {}>
 ## 3. Shared Worker
 ### 3.1. SharedWorkerServer
 ```typescript
-class SharedWorkerServer
+namespace tgrid.protocols.workers
 {
-    public constructor(cb: AcceptorCallback);
-    public close(): Promise<void>;
+    export class SharedWorkerServer
+    {
+        public readonly state: SharedWorkerServer.State;
+
+        public constructor();
+
+        public open(cb: AcceptorCallback): Promise<void>;
+        public close(): Promise<void>;
+    }
+    type AcceptorCallback = (acceptor: SharedWorkerAcceptor) => void;
 }
-type AcceptorCallback = (acceptor: SharedWorkerAcceptor) => void;
 ```
 
 ### 3.2. SharedWorkerAcceptor
 ```typescript
-export class SharedWorkerAcceptor
+namespace tgrid.protocols.workers
 {
-    public accept(): Promise<void>;
-    public reject(): Promise<void>;
+    export class SharedWorkerAcceptor
+        extends components.CommunicatorBase
+    {
+        public readonly state: SharedWorkerAcceptor.State;
 
-    public listen<Provider extends object>
-        (provider: Provider): Promise<void>;
-    public close(): Promise<void>;
+        public accept(): Promise<void>;
+        public reject(): Promise<void>;
+
+        public listen<Provider extends object>(provider: Provider): Promise<void>;
+        public close(): Promise<void>;
+    }
+
+    namespace tgrid.components
+    {
+        export class CommunicatorBase<Provider extends object>
+        {
+            public getDriver<Controller extends object>(): Driver<Controller>;
+            public join(): Promise<void>;
+        }
+    }
 }
 ```
 
 ### 3.3. SharedWorkerConnector
 ```typescript
-export class SharedWorkerConnector<Provider extends object = {}>
-    extends CommunicatorBase<Provider>
+namespace tgrid.protocols.workers
 {
-    public constructor();
-    public constructor(provider: Provider);
+    export class SharedWorkerConnector<Provider extends object = {}>
+        extends components.CommunicatorBase<Provider>
+    {
+        public readonly state: SharedWorkerConnector.State;
 
-    public connect(jsFile: string): Promise<void>;
-    public close(): Promise<void>;
+        public constructor();
+        public constructor(provider: Provider);
 
-    public wait(): Promise<void>;
-    public wait(ms: number): Promise<boolean>;
-    public wait(until: Date): Promise<boolean>;
+        public connect(jsFile: string): Promise<void>;
+        public wait(): Promise<void>;
+        public close(): Promise<void>;
 
-    public static compile(content: string): string;
+        public static compile(content: string): string;
+    }
 }
 ```
 
@@ -125,7 +164,7 @@ main(randint(0, 9) + "");
 
 #### [`examples/thread/parent.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/thread/parent.ts)
 ```typescript
-import { WorkerConnector } from "tgrid/protocol/worker";
+import { WorkerConnector } from "tgrid/protocols/workers";
 
 import { Vector } from "tstl/container";
 import { Mutex } from "tstl/thread";
@@ -147,13 +186,21 @@ async function main(): Promise<void>
     // CREATE WORKERS
     for (let i: number = 0; i < 4; ++i)
     {
-        workers.push_back(new WorkerConnector(provider));
-        workers.back().connect(__dirname + "/child.js");
+        // CONNECT TO WORKER
+        let w = new WorkerConnector(provider);
+        await w.connect(__dirname + "/child.js");
+
+        // ENROLL IT
+        workers.push_back(w);
     }
 
     // WAIT THEM TO BE CLOSED
     for (let w of workers)
-        await w.join();
+        try
+        {
+            await w.join();
+        }
+        catch {} // CHILD-PROCESS CAN BE CLOSED VERY QUICKLY
 }
 main();
 ```
