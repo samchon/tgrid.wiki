@@ -9,7 +9,7 @@ TGrid supports workers for RFC.
 namespace tgrid.protocols.workers
 {
     export class WorkerServer
-        extends components.CommunicatorBase
+        extends basic.CommunicatorBase
     {
         public readonly state: WorkerServer.State;
         public readonly arguments: string[];
@@ -21,7 +21,7 @@ namespace tgrid.protocols.workers
     }
 }
 
-namespace tgrid.components
+namespace tgrid.basic
 {
     export class CommunicatorBase<Provider extends object>
     {
@@ -36,7 +36,7 @@ namespace tgrid.components
 namespace tgrid.protocols.workers
 {
     export class WorkerConnector<Provider extends object = {}>
-        extends components.CommunicatorBase<Provider>
+        extends basic.CommunicatorBase<Provider>
     {
         public readonly state: WorkerConnector.State;
 
@@ -76,7 +76,7 @@ namespace tgrid.protocols.workers
 namespace tgrid.protocols.workers
 {
     export class SharedWorkerAcceptor
-        extends components.CommunicatorBase
+        extends basic.CommunicatorBase
     {
         public readonly state: SharedWorkerAcceptor.State;
 
@@ -87,7 +87,7 @@ namespace tgrid.protocols.workers
         public close(): Promise<void>;
     }
 
-    namespace tgrid.components
+    namespace tgrid.basic
     {
         export class CommunicatorBase<Provider extends object>
         {
@@ -103,7 +103,7 @@ namespace tgrid.protocols.workers
 namespace tgrid.protocols.workers
 {
     export class SharedWorkerConnector<Provider extends object = {}>
-        extends components.CommunicatorBase<Provider>
+        extends basic.CommunicatorBase<Provider>
     {
         public readonly state: SharedWorkerConnector.State;
 
