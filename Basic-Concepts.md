@@ -170,7 +170,7 @@ To demonstrate the hierarchical call, we'll evolve the previous *Remote Calculat
 
 Look at the interface `ICalculator` and find what has been changed.
 
-#### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/internal/ICalculator.ts)
+#### [`../utils/ICalculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/utils/ICalculator.ts)
 ```typescript
 export interface ICalculator
 {
@@ -198,7 +198,7 @@ export interface IStatistics
 }
 ```
 
-#### [`internal/Calculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/internal/Calculator.ts)
+#### [`../utils/Calculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/utils/Calculator.ts)
 ```
 Click upper link to read the implementation code.
 ```
@@ -206,10 +206,10 @@ Click upper link to read the implementation code.
 ### 3.2. Server
 Nothing to be changed in the server implementation. Just keep configuring the `Calculator` to be [Provider](#12-provider).
 
-#### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/server.ts)
+#### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
-import { Calculator } from "./internal/Calculator";
+import { Calculator } from "../utils/Calculator";
 
 async function main(): Promise<void>
 {
@@ -226,11 +226,11 @@ main();
 ### 3.3. Client
 Any special description is required? Just enjoy the code `\o/`.
 
-#### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/hierarchical-calculator/server.ts)
+#### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/components";
-import { ICalculator } from "./internal/ICalculator";
+import { ICalculator } from "../utils/ICalculator";
 
 async function main(): Promise<void>
 {
