@@ -28,7 +28,7 @@ namespace tgrid.protocols.web
 ```typescript
 namespace tgrid.protocols.web
 {
-    export class WebAcceptor extends components.CommunicatorBase
+    export class WebAcceptor extends basic.CommunicatorBase
     {
         public readonly state: WebAcceptor.State;
         public readonly path: string;
@@ -50,7 +50,7 @@ namespace tgrid.protocols.web
     }
 }
 
-namespace tgrid.components
+namespace tgrid.basic
 {
     export class CommunicatorBase<Provider extends object>
     {
@@ -65,7 +65,7 @@ namespace tgrid.components
 namespace tgrid.protocols.web
 {
     export class WebConnector<Provider extends object = {}>
-        extends components.CommunicatorBase<Provider>
+        extends basic.CommunicatorBase<Provider>
     {
         public readonly state: WebConnector.State;
         public readonly path: string;
@@ -107,7 +107,7 @@ export interface IChatService
 #### [`examples/console-chat/server.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/console-chat/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
-import { Driver } from "tgrid/components";
+import { Driver } from "tgrid/basic";
 
 import { HashMap } from "tstl/container/HashMap";
 import { IChatPrinter } from "./internal/IChatPrinter";
@@ -185,7 +185,7 @@ main();
 #### [`examples/console-chat/client.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/console-chat/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
-import { Driver } from "tgrid/components";
+import { Driver } from "tgrid/basic";
 
 import { Scanner } from "./internal/Scanner";
 import { IChatService } from "./internal/IChatService";

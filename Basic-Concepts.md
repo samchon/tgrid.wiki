@@ -108,7 +108,7 @@ To call functions in the server, client should get [Controller](#13-controller) 
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
-import { Driver } from "tgrid/components";
+import { Driver } from "tgrid/basic";
 import { ICalculator } from "./internal/ICalculator";
 
 async function main(): Promise<void>
@@ -229,7 +229,7 @@ Any special description is required? Just enjoy the code `\o/`.
 #### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
-import { Driver } from "tgrid/components";
+import { Driver } from "tgrid/basic";
 import { ICalculator } from "../utils/ICalculator";
 
 async function main(): Promise<void>
