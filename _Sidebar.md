@@ -13,10 +13,10 @@
   - [Web Socket](Web-Socket)
   - [Workers](Workers)
   - Custom Protocol
-- Template
-  - External System
-  - Parallel System
-  - Distributed System
+- [Template](Template)
+  - [Parallel System](Template#parallel-system)
+  - [Distributed System](Template#distributed-system)
+  - [Example - Interaction](Template#example---interaction)
 
 ## Appendix
 - [Roadmap](https://github.com/samchon/tgrid/projects)
