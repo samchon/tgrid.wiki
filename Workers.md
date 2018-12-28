@@ -124,7 +124,7 @@ namespace tgrid.protocols.workers
 
 ## 4. Examples
 ### 4.1. Worker with compilation
-#### [`examples/compile/index.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/compile/index.ts)
+#### [`examples/compile/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compile/index.ts)
 ```typescript
 
 import { WorkerServer } from "tgrid/protocols/workers";
@@ -138,7 +138,7 @@ async function main(): Promise<void>
 main();
 ```
 
-#### [`examples/compile/index.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/compile/index.ts)
+#### [`examples/compile/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compile/index.ts)
 ```typescript
 
 import { WorkerConnector } from "tgrid/protocols/workers";
@@ -213,7 +213,7 @@ main();
 > ```
 
 ### 4.2. Imitate Thread with Worker & Mutex
-#### [`examples/thread/index.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/thread/index.ts)
+#### [`examples/thread/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/index.ts)
 ```typescript
 import { WorkerConnector } from "tgrid/protocols/workers";
 
@@ -256,7 +256,7 @@ async function main(): Promise<void>
 main();
 ```
 
-#### [`examples/thread/child.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/thread/child.ts)
+#### [`examples/thread/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/child.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocol/worker";
 import { Driver } from "tgrid/base";

@@ -88,7 +88,7 @@ namespace tgrid.protocols.web
 ## 3. Examples 
 ### 3.1. Calculator & Vector
 ### 3.2. Chat Console
-#### [`examples/console-chat/internal`](https://github.com/samchon/tgrid-examples/tree/master/src/console-chat/internal)
+#### [`examples/console-chat/internal`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/internal)
 ```typescript
 // IChatPrinter.ts
 export interface IChatPrinter
@@ -104,7 +104,7 @@ export interface IChatService
 }
 ```
 
-#### [`examples/console-chat/server.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/console-chat/server.ts)
+#### [`examples/console-chat/server.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
@@ -182,7 +182,7 @@ async function main(): Promise<void>
 main();
 ```
 
-#### [`examples/console-chat/client.ts`](https://github.com/samchon/tgrid-examples/tree/master/src/console-chat/client.ts)
+#### [`examples/console-chat/client.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";

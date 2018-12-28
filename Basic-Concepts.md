@@ -66,7 +66,7 @@ The interface `ICalculator` defines which operations are provided from server to
   - `ICalculator` -> be [Controller](#13-controller)
   - `Calculator` -> be [Provider](#12-provider)
 
-#### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/internal/ICalculator.ts)
+#### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/simple-calculator/internal/ICalculator.ts)
 ```typescript
 export interface ICalculator
 {
@@ -77,7 +77,7 @@ export interface ICalculator
 }
 ```
 
-#### [`internal/Calculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/internal/Calculator.ts)
+#### [`internal/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/simple-calculator/internal/Calculator.ts)
 ```
 Click upper link to read the implementation code.
 ```
@@ -85,7 +85,7 @@ Click upper link to read the implementation code.
 ### 2.2. Server
 As I've mentioned in the interface section, server provides the four arithmetic operations to client(s). Clients may request those operations and server may replies solutions of them. Thus, the server configures the `Calculator` to be [Provider](#12-provider).
 
-#### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/server.ts)
+#### [`server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/simple-calculator/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { Calculator } from "./internal/Calculator";
@@ -103,9 +103,9 @@ main();
 ```
 
 ### 2.3. Client
-To call functions in the server, client should get [Controller](#13-controller) instance. Following the below implementation code, you can see the program initialize a [Controller](#13-controller) instance by using that method; `connector.getDriver<ICalculator>()`. After that, the program calls functions in the server with the [Controller](#13-controller) instance and `await` statement. 
+To call functions in the server, client should get [Driver\<Controller>](#13-controller) instance. Following the below implementation code, you can see the program initialize a [Driver\<Controller>](#13-controller) instance by using that method; `connector.getDriver<ICalculator>()`. After that, the program calls functions in the server with the [Driver\<Controller>](#13-controller) instance and `await` statement. 
 
-#### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/simple-calculator/client.ts)
+#### [`client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/simple-calculator/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
@@ -166,11 +166,11 @@ Until now, we've only handled singular objects which do not have any hierarchica
 In that case, how should you do that? Answer of **TGrid** is simple and clear. *Just Do It*. Define the interface to have the hierarchical structure like below. That's all.
 
 ### 3.1. Interface
-To demonstrate the hierarchical call, we'll evolve the previous *Remote Calculator*. In addition to the ordinary (four arithmetic) operations, we'll add `scientific` and `statistics` operations. Of course, those operations would be placed in hirercical scopes. 
+To demonstrate the hierarchical call, we'll evolve the previous *Remote Calculator*. In addition to the ordinary (four arithmetic) operations, we'll add `scientific` and `statistics` operations. Of course, those operations would be placed in hierarchical scopes. 
 
 Look at the interface `ICalculator` and find what has been changed.
 
-#### [`../utils/ICalculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/utils/ICalculator.ts)
+#### [`../utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
 ```typescript
 export interface ICalculator
 {
@@ -198,7 +198,7 @@ export interface IStatistics
 }
 ```
 
-#### [`../utils/Calculator.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/utils/Calculator.ts)
+#### [`../utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
 ```
 Click upper link to read the implementation code.
 ```
@@ -206,7 +206,7 @@ Click upper link to read the implementation code.
 ### 3.2. Server
 Nothing to be changed in the server implementation. Just keep configuring the `Calculator` to be [Provider](#12-provider).
 
-#### [`server.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
+#### [`server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/composite-calculator/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { Calculator } from "../utils/Calculator";
@@ -226,7 +226,7 @@ main();
 ### 3.3. Client
 Any special description is required? Just enjoy the code `\o/`.
 
-#### [`client.ts`](https://github.com/samchon/tgrid-examples/blob/master/src/composite-calculator/server.ts)
+#### [`client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/composite-calculator/server.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
@@ -326,7 +326,7 @@ declare type Promisify<Instance extends object> =
     };
 ```
 
-As you see, the `Driver` type converts all functions to return `Promise<T>` typed value using the `Promisify` type. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
+As you can see, the `Driver` type converts all functions to return `Promise<T>` typed value using the `Promisify` type. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
 
 ```typescript
 type ICalculator = 
