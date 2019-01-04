@@ -1,22 +1,24 @@
 ## 1. Outline
-TGrid supports web socket protocol.
+**TGrid** supports Web Socket Protocol.
+
+Web Socket Protocol is the only one which is supported in the standard Web Browser as a real-time network communication protocol. How can **TGrid** not support such unique protocol?
 
 
 
 
-
-## 2. Definitions
+## 2. Components
 ![Class Diagram](images/diagrams/protocols.web.png)
 
-### 2.1. WebServer
-### 2.2. WebAcceptor
-### 2.3. WebConnector
-### 2.4. WebError
+### 2.1. [`WebServer`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_web.webserver.html)
+### 2.2. [`WebAcceptor`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_web.webacceptor.html)
+### 2.3. [`WebConnector`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_web.webconnector.html)
+
 
 
 
 ## 3. Examples 
 ### 3.1. Calculator
+
 ### 3.2. Chat Console
 #### [`examples/console-chat/internal`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/internal)
 ```typescript
@@ -93,8 +95,8 @@ class ChatService implements IChatService
 
 async function main(): Promise<void>
 {
-    let server: WebServer = new WebServer();
-    await server.open(10103, async (acceptor: WebAcceptor) =>
+    let server: WebServer<ChatService> = new WebServer();
+    await server.open(10103, async (acceptor: WebAcceptor<ChatService>) =>
     {
         // PREPARE DRIVER
         let driver = acceptor.getDriver<IChatPrinter>();
@@ -134,8 +136,11 @@ async function main(): Promise<void>
     //----
     // PREPARATIONS
     //----
+    // PRINTER WOULD BE THE PROVIDER
+    let printer: ChatPrinter = new ChatPrinter();
+
     // CONNECT WITH LISTENER
-    let connector: WebConnector = new WebConnector(new ChatPrinter());
+    let connector: WebConnector<ChatPrinter> = new WebConnector(printer);
     await connector.connect("ws://127.0.0.1:10103");
 
     // SPECIFY CONTROLLER

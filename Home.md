@@ -30,14 +30,15 @@ npm install --save tgrid
 ### Usage - Example Code
 #### `example/vector/server.ts`
 ```typescript
+import { WebServer } from "tgrid/protocols/web";
 import { Vector } from "tstl/container";
-import { WebServer } from "tgrid/protocol/web";
 
-function main(): void
+async function main(): Promise<void>
 {
     let server = new WebServer();
-    server.open(10101, async acceptor =>
+    await server.open(10101, async acceptor =>
     {
+        // accept connection & provide Vector
         await acceptor.accept();
         await acceptor.listen(new Vector<number>());
     });
@@ -47,23 +48,53 @@ main();
 
 #### `example/vector/client.ts`
 ```typescript
-import { Vector } from "tstl/container";
-import { WebConnector } from "tgrid/protocol/web";
+import { WebConnector } from "tgrid/protocols/web";
+
+interface IVector<T>
+{
+    size(): number;
+    at(index: number): T;
+    push_back(val: T): void;
+}
 
 async function main(): Promise<void>
 {
+    //----
+    // PREPARE
+    //----
+    // do connect
     let connector = new WebConnector();
-    await connector.connect("ws://127.0.0.1:9999");
+    await connector.connect("ws://127.0.0.1:10101");
+
+    // wait server to provide the Vector
     await connector.wait();
 
-    let v = connector.getDriver<Vector<number>>();
+    //----
+    // CALL FUNCTIONS IN THE REMOTE SYSTEM
+    //----
+    // get Driver<Controller>
+    let v = connector.getDriver<IVector<number>>();
+
+    // insert elements
     for (let i: number = 0; i < 5; ++i)
         await v.push_back(i);
 
+    // access elements
     console.log("size:", await v.size());
     for (let i: number = 0; i < await v.size(); ++i)
         console.log("  element:", await v.at(i));
 
+    // catching exception is also possible
+    try 
+    {
+        await v.at(9999);
+    } 
+    catch (exp) 
+    {
+        console.log(`${exp.name}: "${exp.message}"`);
+    }
+
+    // close the connection
     await connector.close();
 }
 main();
@@ -76,6 +107,7 @@ main();
 >   element: 2
 >   element: 3
 >   element: 4
+> out_of_range: "Target index is greater than Vector's size."
 > ```
 
 
@@ -92,4 +124,4 @@ main();
   - [Contribution Guide](https://github.com/samchon/tgrid/blob/master/CONTRIBUTING.md)
 - **Related Projects**
   - [TSTL](https://github.com/samchon/tstl)
-  - [TGrid-Examples](https://github.com/samchon/tgrid.examples)
+  - [TGrid-Examples](https://github.com/samchon/tgrid-examples)
