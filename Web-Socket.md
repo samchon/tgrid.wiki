@@ -6,87 +6,17 @@ TGrid supports web socket protocol.
 
 
 ## 2. Definitions
+![Class Diagram](images/diagrams/protocols.web.png)
+
 ### 2.1. WebServer
-```typescript
-namespace tgrid.protocols.web
-{
-    export class WebServer
-    {
-        public readonly state: WebServer.State;
-
-        public constructor();
-        public constructor(cert: string, key: string);
-
-        public open(port: number, cb: AcceptorCallback): Promise<void>;
-        public close(code?: number, reason?: string): Promise<void>;
-    }
-    type AcceptorCallback = (acceptor: WebAcceptor) => any;
-}
-```
-
 ### 2.2. WebAcceptor
-```typescript
-namespace tgrid.protocols.web
-{
-    export class WebAcceptor extends basic.CommunicatorBase
-    {
-        public readonly state: WebAcceptor.State;
-        public readonly path: string;
-        public readonly protocol: string;
-        public readonly extensions: string;
-
-        public accept
-            (
-                protocol?: string, 
-                allowOrigin?: string, 
-                cookies?: WebAcceptor.ICoookie[]
-            ): Promise<void>;
-        public reject(status?: number, reason?: number): Promise<void>;
-        
-        public listen<Provider extends object>
-            (provider?: Provider): Promise<void>;
-        
-        public close(): Promise<void>;
-    }
-}
-
-namespace tgrid.basic
-{
-    export class CommunicatorBase<Provider extends object>
-    {
-        join(): Promise<void>;
-        getDriver<Controller extends object>(): Driver<Controller>;
-    }
-}
-```
-
 ### 2.3. WebConnector
-```typescript
-namespace tgrid.protocols.web
-{
-    export class WebConnector<Provider extends object = {}>
-        extends basic.CommunicatorBase<Provider>
-    {
-        public readonly state: WebConnector.State;
-        public readonly path: string;
-        public readonly protocol: string;
-        public readonly extensions: string;
-
-        public constructor();
-        public constructor(provider: Provider);
-
-        public connect(url: string, protocols: string[]): Promise<void>;
-        public wait(): Promise<void>;
-        public close(): Promise<void>;
-    }
-}
-```
-
+### 2.4. WebError
 
 
 
 ## 3. Examples 
-### 3.1. Calculator & Vector
+### 3.1. Calculator
 ### 3.2. Chat Console
 #### [`examples/console-chat/internal`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/internal)
 ```typescript

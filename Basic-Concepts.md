@@ -4,7 +4,7 @@ Communicator for remote systems.
 
 The `Communicator` is an object taking full charge of network communications and being a bridge between `Controller` and `Provider`. Sequence of the remote function call is like such below:
 
-![Sequence Diagram](images/concepts/sequence.png)
+![Sequence Diagram](images/diagrams/sequence.png)
 
 ### 1.2. Provider
 Provider for remote system.

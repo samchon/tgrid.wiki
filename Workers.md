@@ -1,129 +1,39 @@
 ## 1. Outline
-TGrid supports workers for RFC.
+TGrid considers workers as network systems.
 
+Worker is designed to support thread in browser. However, the Worker cannot share memory variable at all. The only way to interact with Worker and its parent is using MessageChannel with inter-promised message (IPC, inter-process communication).
 
+  - https://developer.mozilla.org/en-US/docs/Web/API/Worker
+  - https://developer.mozilla.org/en-US/docs/Web/API/MessageChannel
 
-## 2. Dedicated Worker
-### 2.1. WorkerServer
-```typescript
-namespace tgrid.protocols.workers
-{
-    export class WorkerServer
-        extends basic.CommunicatorBase
-    {
-        public readonly state: WorkerServer.State;
-        public readonly arguments: string[];
+![Worker seems like network systems](images/concepts/worker-like-network.png)
 
-        public constructor();
+It seems like network communication, isn't it? That's the reason why TGrid considers Worker as a remote system and supports **RFC** (Remote Function Call) in such worker environments.
 
-        public open<Provider extends object>(provider?: Provider): Promise<void>;
-        public close(): Promise<void>;
-    }
-}
-
-namespace tgrid.basic
-{
-    export class CommunicatorBase<Provider extends object>
-    {
-        public getDriver<Controller extends object>(): Driver<Controller>;
-        public join(): Promise<void>;
-    }
-}
-```
-
-### 2.2. WorkerConnector
-```typescript
-namespace tgrid.protocols.workers
-{
-    export class WorkerConnector<Provider extends object = {}>
-        extends basic.CommunicatorBase<Provider>
-    {
-        public readonly state: WorkerConnector.State;
-
-        public constructor(provider?: Provider);
-
-        public compile(content: string, ...args: string[]): Promise<void>;
-        public connect(jsFile: string, ...args: string[]): Promise<void>;
-        public wait(): Promise<void>;
-        public close(): Promise<void>;
-    }
-}
-```
+  - Worker, it's a type of thread in physical level.
+  - Worker, it's a type of process in logical level.
+  - Worker, it's same with network system in conceptual level.
 
 
 
 
-## 3. Shared Worker
-### 3.1. SharedWorkerServer
-```typescript
-namespace tgrid.protocols.workers
-{
-    export class SharedWorkerServer
-    {
-        public readonly state: SharedWorkerServer.State;
+## 2. Definitions
+![Class Diagram](images/diagrams/protocols.workers.png)
 
-        public constructor();
+### 2.1. Worker
+#### 2.1.1. WorkerServer
+#### 2.1.2. WorkerConnector
 
-        public open(cb: AcceptorCallback): Promise<void>;
-        public close(): Promise<void>;
-    }
-    type AcceptorCallback = (acceptor: SharedWorkerAcceptor) => void;
-}
-```
-
-### 3.2. SharedWorkerAcceptor
-```typescript
-namespace tgrid.protocols.workers
-{
-    export class SharedWorkerAcceptor
-        extends basic.CommunicatorBase
-    {
-        public readonly state: SharedWorkerAcceptor.State;
-
-        public accept(): Promise<void>;
-        public reject(): Promise<void>;
-
-        public listen<Provider extends object>(provider: Provider): Promise<void>;
-        public close(): Promise<void>;
-    }
-
-    namespace tgrid.basic
-    {
-        export class CommunicatorBase<Provider extends object>
-        {
-            public getDriver<Controller extends object>(): Driver<Controller>;
-            public join(): Promise<void>;
-        }
-    }
-}
-```
-
-### 3.3. SharedWorkerConnector
-```typescript
-namespace tgrid.protocols.workers
-{
-    export class SharedWorkerConnector<Provider extends object = {}>
-        extends basic.CommunicatorBase<Provider>
-    {
-        public readonly state: SharedWorkerConnector.State;
-
-        public constructor();
-        public constructor(provider: Provider);
-
-        public connect(jsFile: string): Promise<void>;
-        public wait(): Promise<void>;
-        public close(): Promise<void>;
-
-        public static compile(content: string): string;
-    }
-}
-```
+### 2.2. SharedWorker
+#### 2.2.1. SharedWorkerServer
+#### 2.2.2. SharedWorkerAcceptor
+#### 2.2.3. SharedWorkerConnector
 
 
 
 
-## 4. Examples
-### 4.1. Worker with compilation
+## 3. Examples
+### 3.1. Worker with compilation
 #### [`examples/compile/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compile/index.ts)
 ```typescript
 
@@ -212,7 +122,7 @@ main();
 > Stdev. (1, 2, 3, 4) = 1.118033988749895
 > ```
 
-### 4.2. Imitate Thread with Worker & Mutex
+### 3.2. Imitate Thread with Worker & Mutex
 #### [`examples/thread/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/index.ts)
 ```typescript
 import { WorkerConnector } from "tgrid/protocols/workers";
@@ -298,4 +208,4 @@ main(randint(0, 9) + "");
 > 33333333333333333333
 > ```
 
-### 4.3. Chat Application with Shared Worker
+### 3.3. Chat Application with Shared Worker
