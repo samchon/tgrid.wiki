@@ -77,14 +77,7 @@ With TGrid and RFC (Remote Function Call), you can imitate thread although *Work
   - Thread: TGrid & RFC
   - Critical Section: +[TSTL](https://github.com/samchon/tstl)
 
-#### internal files
-  - [`examples/utils/Bundler.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Bundler.ts)
-  - [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
-  - [`examples/utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
-
 #### [`examples/thread/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/index.ts)
-
-
 ```typescript
 import { WorkerConnector } from "tgrid/protocols/workers";
 
@@ -170,6 +163,11 @@ main(randint(0, 9) + "");
 
 ### 3.2. Calculator with compilation
 In **TGrid**, connecting to an [WorkerServer](#211-workerserver) with compilation is possible. When compilation, the JS code which would be the [WorkerServer](#211-workerserver) must be bundled like below example code.
+
+#### internal files
+  - [`examples/utils/Bundler.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Bundler.ts)
+  - [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
+  - [`examples/utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
 
 #### [`examples/compile/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compiler/child.ts)
 ```typescript
