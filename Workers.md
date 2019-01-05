@@ -25,101 +25,47 @@ It seems like network communication, isn't it? That's the reason why TGrid consi
 #### 2.1.1. [`WorkerServer`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerserver.html)
 *Worker* Server.
 
-The `WorkerServer` is a class representing a *Worker* server in the *Worker* environment. Opposite, remote system of the `WorkerServer` would be [`WorkerConnector`](#212-workerconnector); parent and creator of the *Worker*.
+The `WorkerServer` is a class representing a *Worker* server who can communicate with remote client, parent and creator of the *Worker* (anyway [WorkerConnector](#212-workerconnector)), using RFC (Remote Function Call).
 
-Unlike other servers, `WorkerServer` can accept only a client because the worker is dependent on its parent instance (web page or parent worker). Thus, `WorkerServer` does not have any acceptor and communicates with client (its parent) by itself.
+Unlike other servers, `WorkerServer` can accept only a client ([WorkerConnector](#212-workerconnector)) because the *Worker* is dependent on its parent instance (web page, node or parent worker). Thus, `WorkerServer` does not have any acceptor and communicates with client (its parent) by itself.
+
+To start communication with the remote client, call the [WorkerServer.open()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerserver.html#open) method with special [Provider](Basic-Concepts#12-provider). After your business, don't forget terminating this worker using [WorkerServer.close()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerserver.html#close) or let connector to close itself. If you don't terminate it, then vulnerable memory and communication channel would be kept and it may cause the memory leak.
 
 #### 2.1.2. [`WorkerConnector`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerconnector.html)
 *Worker* Connector.
 
-The `WorkerConnector` is a class who can create an *Worker* instance and communicate with the *Worker* using RFC (Remote Function Call). You open a *Worker* using the `WorkerConnector`, then the *Worker* must open the server with [`WorkerServer`](#211-workerserver), too.
+The `WorkerConnector` is a communicator class, who can create an *Worker* instance and communicate with it using RFC (Remote Function Call), considering the *Worker* as a remote system ([WorkerServer](#211-workerserver)).
 
-You can connect to the *Worker* not only with its JS file path, but also with compilation. Just put the JS source code into the `WorkerConnector.compile` method. It would compile your source code and connect to there.
+You can create an *Worker* instance with [WorkerConnector.compile()])(http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerconnector.html#compile) or WorkerConnector.connect(http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerconnector.html#connect) method. Anyway, after creation of the *Worker* instance, the *Worker* program must open a server using the [WorkerServer.open()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerserver.html#open) method.
 
-> The source code to be compiled, it must be bundled. You can see the detailed example in below section; [3.2. Calculator with compilation](#31-calculator-with-compilation) .
-
-```typescript
-namespace tgrid.protocols.workers
-{
-    export class WorkerConnector
-    {
-        public compile(source: string, ...args: string[]): Promise<void>
-        {
-            let path = ...; // compile the source to somewhere
-            await this.connect(path, ...args); // connect to there
-        }
-        public connect(jsFile: string, ...args: string[]): Promise<void>;
-    }
-}
-```
-
-Note that, if your business has been completed, you've to close the *Worker* using `WorkerConnector.close()` (or `WorkerServer.close()`). If you don't close that, vulnerable memory usage and communication channel would not be destroyed and it may cause the memory leak.
+Note that, after your business, don't forget terminating the worker using [WorkerConnector.close()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerconnector.html#close) or let server to close itself. If you don't terminate it, then vulnerable memory and communication channel would not be destroyed and it may cause the memory leak.
 
 ### 2.2. Shared Worker
 #### 2.2.1. [`SharedWorkerServer`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkerserver.html)
-*SharedWorker* Server.
+*SharedWorker* server.
+  - available only in Web Browser
 
-The `SharedWorkerServer` is a class representing a *Worker* server in the *Worker* environment. Opposite, remote system of it would be [`SharedWorkerConnector`](#223-sharedworkerconnector); represents a client. Open the server with `open()` method with a callback function which would be called whenever a client has been connected.
+The `SharedWorkerServer` is a class representing a server in a *SharedWorker* environment. Clients connecting to the `SharedWorkerServer` would communicate with this server through [SharedWorkerAcceptor](#222-sharedworkeracceptor) objects using RFC (Remote Function Call).
 
-```typescript
-import { SharedWorkerServer } from "tgrid/protocols/workers";
-
-class Controller { ... }
-
-async function main(): Promise<void>
-{
-    let server = new SharedWorkerServer();
-    await server.open(async acceptor =>
-    {
-        await acceptor.accept();
-        await acceptor.listen(new Controller());
-    });
-}
-main();
-```
+To open the server, use the [SharedWorkerServer.open()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkerserver.html#open) method with a callback function which would be called whenever a client has been connected. After your business, don't forget to closing the connection using one of them below. If you don't close that, vulnerable memory usage and communication channel would not be destroyed and it may cause the memory leak.
 
 #### 2.2.2. [`SharedWorkerAcceptor`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkeracceptor.html)
 *SharedWorker* acceptor for client.
+  - available only in Web Browser
 
-The `SharedWorkerAcceptor` is a communicator class interacting with the remote client ([`SharedWorkerConnector`](#223-sharedworkerconnector)). The `SharedWorkerAcceptor` object is always created by the [`SharedWorkerServer`](#221-sharedworkerserver) class whenever a remote client connects to its server.
+The `SharedWorkerAcceptor` is a communicator class communicating with the remote client ([SharedWorkerConnector](#223-sharedworkerconnector)) using RFC (Remote Function Call). The `SharedWorkerAcceptor` objects are always created by the [SharedWorkerServer](#221-sharedworkerserver) class whenever a remote client connects to its server.
 
-If you want to accept and start interaction with the remote client, call methods following such sequence:
-  1. Call `accept()` method to accept the connection.
-  2. Call `listen()` method to start communication.
+To accept connection and start interaction with the remote client, call the [SharedWorkerAcceptor.accept()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkeracceptor.html#accept) method with special [Provider](Basic-Concepts#12-provider). Also, don't forget to closing the connection after your business has been completed.
 
 #### 2.2.3. [`SharedWorkerConnector`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkerconnector.html)
-*SharedWorker* Connector.
+*SharedWorker* Connector
+  - available only in Web Browser
 
-The `SharedWorkerConnector` is a class who can connect to an *SharedWorker* instance and communicate with it using RFC (Remote Function Call). You open a *SharedWorker* using the `SharedWorkerConnector`, then the *SharedWorker* must open the server with [`SharedWorkerServer`](#221-sharedworkerserver), too.
+The `SharedWorkerConnector` is a communicator class, who can connect to an *SharedWorker* instance and communicate with it using RFC (Remote Function Call), considering the *SharedWorker* as a remote system ([SharedWorkerAcceptor](#222-sharedworkeracceptor)).
 
-Note that, although you called the `connect()` method and the connection has been succeded, it means only server accepted (`SharedWorkerAcceptor.accept()`) your request. The acceptance does not mean that server is ready to start communication directly. The server would be ready when it calls the `SharedWorkerAcceptor.listen()` method. If you want to ensure the server to be ready, call the `wait()` method.
+You can connect to an *SharedWorker* instance with [SharedWorkerConnector.connect()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkerconnector.html#connect) method. If the *SharedWorker* instance does not exist yet, a new *SharedWorker* instance would be newly created. After the creation, you have to let the *SharedWorker* program to open a sever using the [SharedWorkerServer.open()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkerserver.html#open) method. Your connection would be linked with a SharedWorkerAcceptor object in the server.
 
-```typescript
-import { SharedWorkerConnector } from "tgrid/protocols/workers";
-
-interface IController { ... }
-
-async function main(): Promise<void>
-{
-    // CONNECT & WAIT SERVER TO BE READY
-    let connector = new SharedWorkerConnector();
-    await connector.connect("some path..."); // accept only
-    await connector.wait(); // until server calls listen()
-
-    // YOUR BUSINESS
-    let driver = connector.getDriver<IController>();
-    {... do somethiing with the driver ...}
-
-    // MUST BE CLOSED
-    await connector.close(); // It prevents memory leak
-}
-```
-
-After that, if your business has been completed, you've to close the *SharedWorker* using one of them below. If you don't close that, vulnerable memory usage and communication channel would not be destroyed and it may cause the memory leak:
-
-  - `SharedWorkerConnector.close()`
-  - `SharedWorkerAcceptor.close()`
-  - `SharedWorkerServer.close()`
+After your business has been completed, you've to close the SharedWorker with the [SharedWorkerConnector.close](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkerconnector.html#close) method or let server to close itself. If you don't close that, vulnerable memory usage and communication channel would not be destroyed and it may cause the memory leak.
 
 
 
@@ -131,7 +77,14 @@ With TGrid and RFC (Remote Function Call), you can imitate thread although *Work
   - Thread: TGrid & RFC
   - Critical Section: +[TSTL](https://github.com/samchon/tstl)
 
+#### internal files
+  - [`examples/utils/Bundler.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Bundler.ts)
+  - [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
+  - [`examples/utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
+
 #### [`examples/thread/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/index.ts)
+
+
 ```typescript
 import { WorkerConnector } from "tgrid/protocols/workers";
 
@@ -216,6 +169,8 @@ main(randint(0, 9) + "");
 > ```
 
 ### 3.2. Calculator with compilation
+In **TGrid**, connecting to an [WorkerServer](#211-workerserver) with compilation is possible. When compilation, the JS code which would be the [WorkerServer](#211-workerserver) must be bundled like below example code.
+
 #### [`examples/compile/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compiler/child.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocols/workers";
@@ -303,4 +258,4 @@ main();
 > Stdev. (1, 2, 3, 4) = 1.118033988749895
 > ```
 
-### 3.3. Chat Application with Shared Worker
+### 3.3. Chat Application with SharedWorker
