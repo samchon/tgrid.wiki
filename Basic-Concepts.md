@@ -161,12 +161,12 @@ main();
 
 
 ## 3. Remote Object Call
-Until now, we've only handled singular objects which do not have any hierarchical structure. Functions have always defined in the top level. However, imagine a situation; you're preparing a remote system who has enormous features. Because of too many features, you should consider the hierarchical structure.
+Until now, we've only handled singular objects which do not have any composite structure. Functions have always defined in the top level. However, imagine a situation; you're preparing a remote system who has enormous features. Because of too many features, you should consider the composite structure.
 
-In that case, how should you do that? Answer of **TGrid** is simple and clear. *Just Do It*. Define the interface to have the hierarchical structure like below. That's all.
+In that case, how should you do that? Answer of **TGrid** is simple and clear. *Just Do It*. Define the interface to have the composite structure like below. That's all.
 
 ### 3.1. Interface
-To demonstrate the hierarchical call, we'll evolve the previous *Remote Calculator*. In addition to the ordinary (four arithmetic) operations, we'll add `scientific` and `statistics` operations. Of course, those operations would be placed in hierarchical scopes. 
+To demonstrate the composite call, we'll evolve the previous *Remote Calculator*. In addition to the ordinary (four arithmetic) operations, we'll add `scientific` and `statistics` operations. Of course, those operations would be placed in composite scopes. 
 
 Look at the interface `ICalculator` and find what has been changed.
 

@@ -38,8 +38,44 @@ Note that, after you business has been completed, please close the connection us
 
 
 ## 3. Examples 
-### 3.1. Calculator
+### 3.1. Composite Calculator
+The composite-calculator had handled in the [Basic Concepts - Remote Object Call](Basic-Concepts#3-remote-object-call) subject. Repeating the example, let's review how to use Websocket with [RFC](Basic-Concepts#2-remote-function-call) & [ROC](Basic-Concepts#3-remote-object-call).
+
+#### [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
+As you've seen in the [Basic Concepts](Basic-Concepts), `ICalculator` would be [Controller](Basic-Concepts#13-controller) who defines provided features from the server and the features have composite structure.
+
+Look at the below definition. Every functions, provided from server to client, are not placed in the root scope (`ICalcualtor`). Some functions are placed in child scoped objects like `ICalculator.scientific` and `ICalculator.statistics`.
+
+```typescript
+export interface ICalculator
+{
+    // FUNCTIONS IN THE ROOT SCOPE
+    plus(x: number, y: number): number;
+    minus(x: number, y: number): number;
+    multiplies(x: number, y: number): number;
+    divides(x: number, y: number): number;
+
+    // OBJECTS CONTAINING FUNCTIONS
+    scientific: IScientific;
+    statistics: IStatistics;
+}
+
+export interface IScientific
+{
+    pow(x: number, y: number): number;
+    sqrt(x: number): number;
+    log(x: number, y: number): number;
+}
+export interface IStatistics
+{
+    mean(...elems: number[]): number;
+    stdev(...elems: number[]): number;
+}
+```
+
 #### [`examples/composite-calculator/server.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/composite-calculator/server.ts)
+Server provides [Calculator]() to clients.
+
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { Calculator } from "../utils/Calculator";
@@ -56,6 +92,10 @@ main();
 ```
 
 #### [`examples/composite-calculator/client.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/composite-calculator/client.ts)
+Client connects to [websocket server](#examplescomposite-calculatorserverts) and call remote functions. The provided features are defined in the [IController](#examplesutilsicalculatorts) and client calls those features through `Driver<Controller>`.
+
+As you can see, it's not a matter for RFC (Remote Function Call) whether the provided features are complicated or not.
+
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
@@ -106,19 +146,48 @@ async function main(): Promise<void>
 main();
 ```
 
-### 3.2. Chat Console
+### 3.2. Console Chat
+Bi-directional network application; `console` version.
+
+We've only handled uni-directional network applications that server only provide features and client only utilize them through RFC (Remote Function Call).
+
+From now on, let's make an application that server and client are providing features to each other. Chat application always be the best practice for such bi-directional network application. As **TGrid** is not a type of front-end library, the example would use `console` only.
+
 #### [`examples/console-chat/internal`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/internal)
+Two of [Providers](Basic-Concepts#12-provider) and [Controllers](Basic-Concepts#13-controller).
+
+The chat application is a type of bi-directional network application. Thus, the chat application demans two types of providers and controllers. **Server** requires `Controller` of the client's `Provider`. The **Client** also needs `Controller` of server's `Provider`, too.
+
+Type           | Server         | Client
+---------------|----------------|---------------
+**Provider**   | ChatService    | ChatPrinter
+**Controller** | `IChatPrinter` | `IChatServer`
+
 ```typescript
 // IChatPrinter.ts
 export interface IChatPrinter
 {
-    talk(name: string, content: string): void;
+    /**
+     * Print message to client's console.
+     */
+    print(name: string, content: string): void;
 }
 
 // IChatService.ts
 export interface IChatService
 {
+    /**
+     * Set my name.
+     * 
+     * If duplicated name exists in the remote server, return false.
+     * 
+     * @return Whether the name is unique in the server or not.
+     */
     setName(val: string): boolean;
+
+    /**
+     * Talk to everyone who are participating in the server.
+     */
     talk(str: string): void;
 }
 ```
@@ -174,7 +243,7 @@ class ChatService implements IChatService
                 continue; // SKIP HIMSELF
 
             // INFORM IT TO CLIENT
-            driver.talk(this.name_, content);
+            driver.print(this.name_, content);
         }
         console.log(this.name_ + ": " + content);
     }
@@ -211,7 +280,7 @@ import { IChatPrinter } from "./internal/IChatPrinter";
 
 class ChatPrinter implements IChatPrinter
 {
-    public talk(name: string, content: string): void
+    public print(name: string, content: string): void
     {
         console.log(`${name}: ${content}`);
     }
@@ -257,10 +326,7 @@ async function main(): Promise<void>
     // QUIT
     await connector.close();
 }
-main().catch(exp =>
-{
-    console.log(exp);
-});
+main();
 ```
 
 ### 3.3. Chat Application

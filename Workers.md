@@ -41,9 +41,12 @@ You can create an *Worker* instance with [WorkerConnector.compile()])(http://sam
 Note that, after your business, don't forget terminating the worker using [WorkerConnector.close()](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerconnector.html#close) or let server to close itself. If you don't terminate it, then vulnerable memory and communication channel would not be destroyed and it may cause the memory leak.
 
 ### 2.2. Shared Worker
+**TGrid** also supports the `SharedWorker`. 
+
+Unlike the [Dedicated Worker](#21-dedicated-worker) who supports both *Web Browser* and *NodeJS*, `SharedWorker` is only available in the *Web Browser*. If you want something similar like `SharedWorker` in *NodeJS*, I recommend you to using the [Web Socket](Web-Socket) and open the [Websocket server](Web-Socket#21-webserver) in your localhost.
+
 #### 2.2.1. [`SharedWorkerServer`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkerserver.html)
 *SharedWorker* server.
-  - available only in Web Browser
 
 The `SharedWorkerServer` is a class representing a server in a *SharedWorker* environment. Clients connecting to the `SharedWorkerServer` would communicate with this server through [SharedWorkerAcceptor](#222-sharedworkeracceptor) objects using RFC (Remote Function Call).
 
@@ -51,7 +54,6 @@ To open the server, use the [SharedWorkerServer.open()](http://samchon.github.io
 
 #### 2.2.2. [`SharedWorkerAcceptor`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkeracceptor.html)
 *SharedWorker* acceptor for client.
-  - available only in Web Browser
 
 The `SharedWorkerAcceptor` is a communicator class communicating with the remote client ([SharedWorkerConnector](#223-sharedworkerconnector)) using RFC (Remote Function Call). The `SharedWorkerAcceptor` objects are always created by the [SharedWorkerServer](#221-sharedworkerserver) class whenever a remote client connects to its server.
 
@@ -59,7 +61,6 @@ To accept connection and start interaction with the remote client, call the [Sha
 
 #### 2.2.3. [`SharedWorkerConnector`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.sharedworkerconnector.html)
 *SharedWorker* Connector
-  - available only in Web Browser
 
 The `SharedWorkerConnector` is a communicator class, who can connect to an *SharedWorker* instance and communicate with it using RFC (Remote Function Call), considering the *SharedWorker* as a remote system ([SharedWorkerAcceptor](#222-sharedworkeracceptor)).
 
@@ -76,6 +77,19 @@ With TGrid and RFC (Remote Function Call), you can imitate thread although *Work
 
   - Thread: TGrid & RFC
   - Critical Section: +[TSTL](https://github.com/samchon/tstl)
+    - [ConditionVariable](http://samchon.github.io/tstl/api/classes/std.conditionvariable.html)
+    - mutexes
+      - [Mutex](http://samchon.github.io/tstl/api/classes/std.mutex.html), [TimedMutex](http://samchon.github.io/tstl/api/classes/std.timedmutex.html)
+      - [SharedMutex](http://samchon.github.io/tstl/api/classes/std.sharedmutex.html), [TimedMutex](http://samchon.github.io/tstl/api/classes/std.timedmutex.html)
+    - safety lockers
+      - [UniqueLock](http://samchon.github.io/tstl/api/classes/std.uniquelock.html)
+      - [SharedLock](http://samchon.github.io/tstl/api/classes/std.sharedlock.html)
+    - experimental
+      - [Latch](http://samchon.github.io/tstl/api/classes/std_experimental.latch.html), [Barrier](http://samchon.github.io/tstl/api/classes/std_experimental.barrier.html) and [FlexBarrier](http://samchon.github.io/tstl/api/classes/std_experimental.flexbarrier.html)
+      - [Semaphore](http://samchon.github.io/tstl/api/classes/std_experimental.semaphore.html), [TimedSemaphore](http://samchon.github.io/tstl/api/classes/std_experimental.timedsemaphore.html)
+    - global functions
+      - [lock](http://samchon.github.io/tstl/api/modules/std.html#lock), [try_lock](http://samchon.github.io/tstl/api/modules/std.html#try_lock)
+      - [sleep_for](http://samchon.github.io/tstl/api/modules/std.html#sleep_for), [sleep_until](http://samchon.github.io/tstl/api/modules/std.html#sleep_until)
 
 #### [`examples/thread/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/index.ts)
 ```typescript
@@ -256,4 +270,137 @@ main();
 > Stdev. (1, 2, 3, 4) = 1.118033988749895
 > ```
 
-### 3.3. Chat Application with SharedWorker
+### 3.3. Hierarchical Calculator
+#### internal file
+  - [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
+
+#### [`scientific.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/scientific.ts)
+```typescript
+import { WorkerServer } from "tgrid/protocols/workers";
+import { Scientific } from "../utils/Calculator";
+
+async function main(): Promise<void>
+{
+    let server = new WorkerServer();
+    await server.open(new Scientific());
+}
+main();
+```
+
+#### [`statistics.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/statistics.ts)
+```typescript
+import { WorkerServer } from "tgrid/protocols/workers";
+import { Statistics } from "../utils/Calculator";
+
+async function main(): Promise<void>
+{
+    let server = new WorkerServer();
+    await server.open(new Statistics());
+}
+main();
+```
+
+#### [`calculator.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/calculator.ts)
+```typescript
+import { WorkerServer, WorkerConnector } from "tgrid/protocols/workers";
+import { Driver } from "tgrid/basic";
+
+import { SimpleCalculator } from "../utils/SimpleCalculator";
+import { IScientific, IStatistics } from "../utils/ICalculator";
+
+class HierarchicalCalculator extends SimpleCalculator
+{
+    // REMOTE CALCULATORS
+    public scientific: Driver<IScientific>;
+    public statistics: Driver<IStatistics>;
+}
+
+async function get<Controller extends object>
+    (path: string): Promise<Driver<Controller>>
+{
+    // DO CONNECT
+    let connector = new WorkerConnector();
+    await connector.connect(__dirname + "/" + path);
+
+    // RETURN DRIVER
+    return connector.getDriver<Controller>();
+}
+
+async function main(): Promise<void>
+{
+    // PREPARE REMOTE CALCULATOR
+    let calc = new HierarchicalCalculator();
+    calc.scientific = await get<IScientific>("scientific.js");
+    calc.statistics = await get<IStatistics>("statistics.js");
+
+    // OPEN SERVER
+    let server = new WorkerServer();
+    await server.open(calc);
+}
+main();
+```
+
+#### [`index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/index.ts)
+```typescript
+
+import { WorkerConnector } from "tgrid/protocols/workers";
+import { Driver } from "tgrid/basic";
+
+import { ICalculator } from "../utils/ICalculator";
+
+async function main(): Promise<void>
+{
+    //----
+    // PREPARATIONS
+    //----
+    // DO CONNECT
+    let connector: WorkerConnector = new WorkerConnector();
+    await connector.connect(__dirname + "/calculator.js");
+
+    // GET DRIVER
+    let calc: Driver<ICalculator> = connector.getDriver<ICalculator>();
+
+    //----
+    // CALL REMOTE FUNCTIONS
+    //----
+    // FUNCTIONS IN THE ROOT SCOPE
+    console.log("1 + 6 =", await calc.plus(1, 6));
+    console.log("7 * 2 =", await calc.multiplies(7, 2));
+
+    // FUNCTIONS IN AN OBJECT (SCIENTIFIC)
+    console.log("3 ^ 4 =", await calc.scientific.pow(3, 4));
+    console.log("log (2, 32) =", await calc.scientific.log(2, 32));
+
+    try
+    {
+        // TO CATCH EXCEPTION IS STILL POSSIBLE
+        await calc.scientific.sqrt(-4);
+    }
+    catch (err)
+    {
+        console.log("SQRT (-4) -> Error:", err.message);
+    }
+
+    // FUNCTIONS IN AN OBJECT (STATISTICS)
+    console.log("Mean (1, 2, 3, 4) =", await calc.statistics.mean(1, 2, 3, 4));
+    console.log("Stdev. (1, 2, 3, 4) =", await calc.statistics.stdev(1, 2, 3, 4));
+
+    //----
+    // TERMINATE
+    //----
+    await connector.close();
+}
+main();
+```
+
+> ```bash
+> 1 + 6 = 7
+> 7 * 2 = 14
+> 3 ^ 4 = 81
+> log (2, 32) = 5
+> SQRT (-4) -> Error: Negative value on sqaure.
+> Mean (1, 2, 3, 4) = 2.5
+> Stdev. (1, 2, 3, 4) = 1.118033988749895
+> ```
+
+### 3.4. Chat Application with SharedWorker
