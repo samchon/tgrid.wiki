@@ -21,6 +21,14 @@ It seems like network communication, isn't it? That's the reason why TGrid consi
 ## 2. Components
 ![Class Diagram](images/diagrams/protocols.workers.png)
 
+Supports     | Web Browser | NodeJS
+-------------|-------------|---------
+[WorkerServer](#211-workerserver) | O | O
+[WorkerConnector](#212-workerconnector) | O | O
+[SharedWorkerServer](#221-sharedworkerserver) | O | X
+[SharedWorkerAcceptor](#222-sharedworkeracceptor) | O | X
+[SharedWorkerConnector](#223-sharedworkerconnector) | O | X
+
 ### 2.1. Dedicated Worker
 #### 2.1.1. [`WorkerServer`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerserver.html)
 *Worker* Server.
