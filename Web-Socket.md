@@ -151,20 +151,24 @@ Bi-directional network application; `console` version.
 
 We've only handled uni-directional network applications that server only provide features and client only utilize them through RFC (Remote Function Call).
 
-From now on, let's make an application that server and client are providing features to each other. Chat application always be the best practice for such bi-directional network application. As **TGrid** is not a type of front-end library, the example would use `console` only.
+From now on, let's make an application that server and client are providing features to each other. Chat application always be the best practice for such bi-directional network application. As **TGrid** is not a type of front-end library, the example would be run on `console`.
 
 #### [`examples/console-chat/internal`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/internal)
-Two of [Providers](Basic-Concepts#12-provider) and [Controllers](Basic-Concepts#13-controller).
+Two [Providers](Basic-Concepts#12-provider) and [Controllers](Basic-Concepts#13-controller).
 
 The chat application is a type of bi-directional network application. Thus, the chat application demans two types of providers and controllers. **Server** requires `Controller` of the client's `Provider`. The **Client** also needs `Controller` of server's `Provider`, too.
 
 Type           | Server         | Client
 ---------------|----------------|---------------
 **Provider**   | ChatService    | ChatPrinter
-**Controller** | `IChatPrinter` | `IChatServer`
+**Controller** | `IChatPrinter` | `IChatService`
 
 ```typescript
+//----
 // IChatPrinter.ts
+//    - client provides to server
+//    - server calls through RFC
+//----
 export interface IChatPrinter
 {
     /**
@@ -173,7 +177,11 @@ export interface IChatPrinter
     print(name: string, content: string): void;
 }
 
+//----
 // IChatService.ts
+//    - server provides to clients
+//    - clients call through RFC
+//----
 export interface IChatService
 {
     /**
@@ -193,6 +201,13 @@ export interface IChatService
 ```
 
 #### [`examples/console-chat/server.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/server.ts)
+  - Server provides `ChatService`.
+    - `ChatService` manages *participants*.
+    - When disconnection with client, *erase* the participant.
+    - When clients *talk*,
+  - Server informs chat messages to clients through `Driver<IChatPrinter>`.
+
+
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
@@ -203,6 +218,12 @@ import { IChatService } from "./internal/IChatService";
 
 class ChatService implements IChatService
 {
+    /**
+     * Participants map.
+     * 
+     *  - key: Name of the participant
+     *  - value: Driver object
+     */
     private static participants_: HashMap<string, Driver<IChatPrinter>> = new HashMap();
 
     private driver_: Driver<IChatPrinter>;
@@ -216,6 +237,7 @@ class ChatService implements IChatService
 
     public destructor(): void
     {
+        // IF DISCONNECTED, ERASE THE PARTICIPANT
         if (this.name_ !== null)
             ChatService.participants_.erase(this.name_);
     }
@@ -242,7 +264,7 @@ class ChatService implements IChatService
             if (driver === this.driver_)
                 continue; // SKIP HIMSELF
 
-            // INFORM IT TO CLIENT
+            // INFORM IT TO A CLIENT
             driver.print(this.name_, content);
         }
         console.log(this.name_ + ": " + content);
@@ -254,15 +276,15 @@ async function main(): Promise<void>
     let server: WebServer<ChatService> = new WebServer();
     await server.open(10103, async (acceptor: WebAcceptor<ChatService>) =>
     {
-        // PREPARE DRIVER
+        // PREPARE SERVICE
         let driver = acceptor.getDriver<IChatPrinter>();
-
-        // HANDSHAKE
         let service = new ChatService(driver);
+
+        // LAZY-ACCEPTANCE
         await acceptor.accept(service);
+        await acceptor.join(); // JOIN CONNECTION
         
-        // DESTRUCTOR
-        await acceptor.join();
+        // DESTRUCT
         service.destructor();
     });
 }
@@ -270,6 +292,11 @@ main();
 ```
 
 #### [`examples/console-chat/client.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/client.ts)
+  - Client participates in chatting service through `Driver<IChatService>`.
+    - When connected, *inform* server its *name*.
+    - Repeat *talking* until break.
+  - Client provides `ChatPrinter` to server.
+
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";

@@ -77,19 +77,64 @@ With TGrid and RFC (Remote Function Call), you can imitate thread although *Work
 
   - Thread: TGrid & RFC
   - Critical Section: +[TSTL](https://github.com/samchon/tstl)
-    - [ConditionVariable](http://samchon.github.io/tstl/api/classes/std.conditionvariable.html)
-    - mutexes
-      - [Mutex](http://samchon.github.io/tstl/api/classes/std.mutex.html), [TimedMutex](http://samchon.github.io/tstl/api/classes/std.timedmutex.html)
-      - [SharedMutex](http://samchon.github.io/tstl/api/classes/std.sharedmutex.html), [TimedMutex](http://samchon.github.io/tstl/api/classes/std.timedmutex.html)
-    - safety lockers
-      - [UniqueLock](http://samchon.github.io/tstl/api/classes/std.uniquelock.html)
-      - [SharedLock](http://samchon.github.io/tstl/api/classes/std.sharedlock.html)
-    - experimental
-      - [Latch](http://samchon.github.io/tstl/api/classes/std_experimental.latch.html), [Barrier](http://samchon.github.io/tstl/api/classes/std_experimental.barrier.html) and [FlexBarrier](http://samchon.github.io/tstl/api/classes/std_experimental.flexbarrier.html)
-      - [Semaphore](http://samchon.github.io/tstl/api/classes/std_experimental.semaphore.html), [TimedSemaphore](http://samchon.github.io/tstl/api/classes/std_experimental.timedsemaphore.html)
-    - global functions
-      - [lock](http://samchon.github.io/tstl/api/modules/std.html#lock), [try_lock](http://samchon.github.io/tstl/api/modules/std.html#try_lock)
-      - [sleep_for](http://samchon.github.io/tstl/api/modules/std.html#sleep_for), [sleep_until](http://samchon.github.io/tstl/api/modules/std.html#sleep_until)
+
+> Thread supporting library in TSTL
+> 
+> - [ConditionVariable](http://samchon.github.io/tstl/api/classes/std.conditionvariable.html)
+> - mutexes
+>   - [Mutex](http://samchon.github.io/tstl/api/classes/std.mutex.html), [TimedMutex](http://samchon.github.io/tstl/api/classes/std.timedmutex.html)
+>   - [SharedMutex](http://samchon.github.io/tstl/api/classes/std.sharedmutex.html), [TimedMutex](http://samchon.github.io/tstl/api/classes/std.timedmutex.html)
+> - safety lockers
+>   - [UniqueLock](http://samchon.github.io/tstl/api/classes/std.uniquelock.html)
+>   - [SharedLock](http://samchon.github.io/tstl/api/classes/std.sharedlock.html)
+> - experimental
+>   - [Latch](http://samchon.github.io/tstl/api/classes/std_experimental.latch.html), [Barrier](http://samchon.github.io/tstl/api/classes/std_experimental.barrier.html) and [FlexBarrier](http://samchon.github.io/tstl/api/classes/std_experimental.flexbarrier.html)
+>   - [Semaphore](http://samchon.github.io/tstl/api/classes/std_experimental.semaphore.html), [TimedSemaphore](http://samchon.github.io/tstl/api/classes/std_experimental.timedsemaphore.html)
+> - global functions
+>   - [lock](http://samchon.github.io/tstl/api/modules/std.html#lock), [try_lock](http://samchon.github.io/tstl/api/modules/std.html#try_lock)
+>   - [sleep_for](http://samchon.github.io/tstl/api/modules/std.html#sleep_for), [sleep_until](http://samchon.github.io/tstl/api/modules/std.html#sleep_until)
+
+#### [`examples/thread/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/child.ts)
+```typescript
+import { WorkerServer } from "tgrid/protocol/worker";
+import { Driver } from "tgrid/base";
+
+import { Mutex, sleep_for } from "tstl/thread";
+import { randint } from "tstl/algorithm";
+
+interface IController
+{
+    mutex: Mutex;
+    print(character: string): void;
+}
+
+async function main(character: string): Promise<void>
+{
+    // PREPARE SERVER & DRIVER
+    let server: WorkerServer = new WorkerServer();
+    let driver: Driver<IController> = server.getDriver<IController>();
+
+    // REMOTE FUNCTION CALLS
+    await driver.mutex.lock();
+    {
+        // RANDOM SLEEP -> SEQUENCE WOULD BE SHUFFLED
+        await sleep_for(randint(50, 100));
+
+        // PRINT A LINE WITH REPEATED LETTERS
+        for (let i: number = 0; i < 20; ++i)
+        {
+            await driver.print(character); // PRINT A LETTER
+            await sleep_for(randint(50, 100)); // RANDOM SLEEP
+        }
+        await driver.print("\n");
+    }
+    await driver.mutex.unlock();
+
+    // CLOSE THE SERVER (WORKER)
+    await server.close();
+}
+main(randint(0, 9) + "");
+```
 
 #### [`examples/thread/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/index.ts)
 ```typescript
@@ -97,6 +142,7 @@ import { WorkerConnector } from "tgrid/protocols/workers";
 
 import { Vector } from "tstl/container";
 import { Mutex } from "tstl/thread";
+import { Latch } from "tstl/thread/experimental";
 
 // FEATURES TO PROVIDE
 namespace provider
@@ -112,7 +158,9 @@ async function main(): Promise<void>
 {
     let workers: Vector<WorkerConnector<typeof provider>> = new Vector();
 
+    //----
     // CREATE WORKERS
+    //----
     for (let i: number = 0; i < 4; ++i)
     {
         // CONNECT TO WORKER
@@ -123,49 +171,20 @@ async function main(): Promise<void>
         workers.push_back(w);
     }
 
+    //----
     // WAIT THEM TO BE CLOSED
+    //----
+    // PREPARE LATCH
+    let latch: Latch = new Latch(4);
+
+    // JOIN CONNECTIONS TO LATCH
     for (let w of workers)
-        await w.join();
+        w.join().then(() => latch.arrive());
+
+    // JOIN ALL CONNECTIONS
+    await latch.wait();
 }
 main();
-```
-
-#### [`examples/thread/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/child.ts)
-```typescript
-import { WorkerServer } from "tgrid/protocol/worker";
-import { Driver } from "tgrid/base";
-
-import { Mutex, sleep_for } from "tstl/thread";
-import { randint } from "tstl/algorithm";
-
-interface IController
-{
-    mutex: Mutex;
-    print(str: string): void;
-}
-
-async function main(str: string): Promise<void>
-{
-    // PREPARE SERVER & DRIVER
-    let server: WorkerServer = new WorkerServer();
-    let driver: Driver<IController> = server.getDriver<IController>();
-
-    // REMOTE FUNCTION CALLS
-    await driver.mutex.lock();
-    {
-        for (let i: number = 0; i < 20; ++i)
-        {
-            await driver.print(str);
-            await sleep_for(randint(50, 100));
-        }
-        await driver.print("\n");
-    }
-    await driver.mutex.unlock();
-
-    // CLOSE THE SERVER (WORKER)
-    await server.close();
-}
-main(randint(0, 9) + "");
 ```
 
 > ```bash
@@ -175,8 +194,8 @@ main(randint(0, 9) + "");
 > 33333333333333333333
 > ```
 
-### 3.2. Calculator with compilation
-In **TGrid**, connecting to an [WorkerServer](#211-workerserver) with compilation is possible. When compilation, the JS code which would be the [WorkerServer](#211-workerserver) must be bundled like below example code.
+### 3.2. Composite Calculator with compilation
+In **TGrid**, connecting to an [WorkerServer](#211-workerserver) with compilation is also possible. When compilation, the JS code to be the [WorkerServer](#211-workerserver) must be bundled like below example code.
 
 #### internal files
   - [`examples/utils/Bundler.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Bundler.ts)
@@ -271,10 +290,20 @@ main();
 > ```
 
 ### 3.3. Hierarchical Calculator
+Let's make the composite calculator again, but change it something different; *hierarchical-calculator*. The composite calculator had partial calculators (scientific & statistic) as inline objects. The new hierarchical-calculator would change the partial calculators to be independent remote systems.
+
+> ### Strength of **TGrid**
+> The *composite-calculator* has been repeated for four times; [Basic Concepts](Basic-Concepts#3-remote-object-call), [Web Socket version](Web-Socket#31-composite-calculator), [Worker version](#32-composite-calculator-with-compilation) and here hierarchical version.
+> 
+> The reason why repeating same project again and again is to demonstrate strengh of **TGrid**; change of protocol or (physical) network relationship does not affect to business logic. Look at the below code and compare with it [Websocket version](Web-Socket#31-composite-calculator). Only difference between them is the connection part. Except the connection part, three programs are similar. Business logic (core logic of the program, composite-calculator) is exactly same.
+> 
+> With **TGrid**, you can keep your business logic. The business logic is perfectly independent with network; which protocol is used? how (physhical) network relationship exists? This is **TGrid**.
+
 #### internal file
   - [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
+  - [`examples/utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
 
-#### [`scientific.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/scientific.ts)
+#### [`examples/hierarchical-calculator/scientific.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/scientific.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocols/workers";
 import { Scientific } from "../utils/Calculator";
@@ -287,7 +316,7 @@ async function main(): Promise<void>
 main();
 ```
 
-#### [`statistics.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/statistics.ts)
+#### [`examples/hierarchical-calculator/statistics.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/statistics.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocols/workers";
 import { Statistics } from "../utils/Calculator";
@@ -300,7 +329,7 @@ async function main(): Promise<void>
 main();
 ```
 
-#### [`calculator.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/calculator.ts)
+#### [`examples/hierarchical-calculator/calculator.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/calculator.ts)
 ```typescript
 import { WorkerServer, WorkerConnector } from "tgrid/protocols/workers";
 import { Driver } from "tgrid/basic";
@@ -340,7 +369,7 @@ async function main(): Promise<void>
 main();
 ```
 
-#### [`index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/index.ts)
+#### [`examples/hierarchical-calculator/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/index.ts)
 ```typescript
 
 import { WorkerConnector } from "tgrid/protocols/workers";
