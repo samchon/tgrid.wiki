@@ -22,7 +22,7 @@ It seems like network communication, isn't it? That's the reason why TGrid consi
 ![Class Diagram](images/diagrams/protocols.workers.png)
 
 Supports     | Web Browser | NodeJS
--------------|-------------|---------
+-------------|:-----------:|:-------:
 [WorkerServer](#211-workerserver) | O | O
 [WorkerConnector](#212-workerconnector) | O | O
 [SharedWorkerServer](#221-sharedworkerserver) | O | X

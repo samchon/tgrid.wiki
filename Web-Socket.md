@@ -9,8 +9,8 @@ Web Socket Protocol is the only one which is supported in the standard Web Brows
 ## 2. Components
 ![Class Diagram](images/diagrams/protocols.web.png)
 
-Supports     | Web Browser | NodeJS
--------------|-------------|---------
+Supports    | Web Browser | NodeJS
+------------|:-----------:|:-------:
 [WebServer](#21-webserver) | X | O
 [WebAcceptor](#22-webacceptor) | X | O
 [WebConnector](#23-webconnector) | O | O
