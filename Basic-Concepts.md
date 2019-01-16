@@ -61,14 +61,14 @@ To understand how to handle remote functions, I provide an example code that is 
   - Client: Use those operations.
 
 ### 2.1. Interface
-The interface `ICalculator` defines which operations are provided from server to client. Someone who smart already noticed what the `ICallculator` is for. Yes, it would be [Controller](#13-controller) in client system. The class `Calculator` is implementation of those operations and it would be the [Provider](#12-provider) in server system.
+The interface `ISimpleCalculator` defines which operations are provided from server to client. Someone who smart already noticed what the `ISimpleCalculator` is for. Yes, it would be [Controller](#13-controller) in client system. The class `SimpleCalculator` is implementation of those operations and it would be the [Provider](#12-provider) in server system.
 
-  - `ICalculator` -> be [Controller](#13-controller)
-  - `Calculator` -> be [Provider](#12-provider)
+  - `ISimpleCalculator` -> be [Controller](#13-controller)
+  - `SimpleCalculator` -> be [Provider](#12-provider)
 
-#### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/internal/ICalculator.ts)
+#### [`../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts#L8-L14)
 ```typescript
-export interface ICalculator
+export interface ISimpleCalculator
 {
     plus(x: number, y: number): number;
     minus(x: number, y: number): number;
@@ -77,39 +77,38 @@ export interface ICalculator
 }
 ```
 
-#### [`internal/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/internal/Calculator.ts)
+#### [`../providers/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/Calculator.ts#L6-L28)
 ```
 Click upper link to read the implementation code.
 ```
 
 ### 2.2. Server
-As I've mentioned in the interface section, server provides the four arithmetic operations to client(s). Clients may request those operations and server may replies solutions of them. Thus, the server configures the `Calculator` to be [Provider](#12-provider).
+As I've mentioned in the interface section, server provides the four arithmetic operations to client(s). Clients may request those operations and server may replies solutions of them. Thus, the server configures the `SimpleCalculator` to be [Provider](#12-provider).
 
-#### [`server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/server.ts)
+#### [`simple-calculator/server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
-import { Calculator } from "./internal/Calculator";
+import { SimpleCalculator } from "../../providers/Calculator";
 
 async function main(): Promise<void>
 {
     let server: WebServer = new WebServer();
     await server.open(10101, async (acceptor: WebAcceptor) =>
     {
-        await acceptor.accept();
-        await acceptor.listen(new Calculator());
+        await acceptor.accept(new SimpleCalculator());
     });
 }
 main();
 ```
 
 ### 2.3. Client
-To call functions in the server, client should get [Driver\<Controller>](#13-controller) instance. Following the below implementation code, you can see the program initialize a [Driver\<Controller>](#13-controller) instance by using that method; `connector.getDriver<ICalculator>()`. After that, the program calls functions in the server with the [Driver\<Controller>](#13-controller) instance and `await` statement. 
+To call functions in the server, client should get [Driver\<Controller>](#13-controller) instance. Following the below implementation code, you can see the program initialize a [Driver\<Controller>](#13-controller) instance by using that method; `connector.getDriver<ISimpleCalculator>()`. After that, the program calls functions in the server with the [Driver\<Controller>](#13-controller) instance and `await` statement. 
 
-#### [`client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/client.ts)
+#### [`simple-calculator/client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
-import { ICalculator } from "./internal/ICalculator";
+import { ISimpleCalculator } from "../../controllers/ICalculator";
 
 async function main(): Promise<void>
 {
@@ -119,10 +118,9 @@ async function main(): Promise<void>
     // DO CONNECT
     let connector: WebConnector = new WebConnector();
     await connector.connect("ws://127.0.0.1:10101");
-    await connector.wait();
 
-    // GET CONTROLLER
-    let calc: Driver<ICalculator> = connector.getDriver<ICalculator>();
+    // GET DRIVER
+    let calc: Driver<ISimpleCalculator> = connector.getDriver<ISimpleCalculator>();
 
     //----
     // CALL FUNCTIONS
@@ -170,7 +168,7 @@ To demonstrate the composite call, we'll evolve the previous *Remote Calculator*
 
 Look at the interface `ICompositeCalculator` and find what has been changed.
 
-#### [`../../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)
+#### [`../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)
 ```typescript
 export interface ICompositeCalculator 
     extends ISimpleCalculator
@@ -199,7 +197,7 @@ export interface IStatistics
 }
 ```
 
-#### [`../../controllers/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/Calculator.ts)
+#### [`../controllers/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/Calculator.ts)
 ```
 Click upper link to read the implementation code.
 ```
@@ -207,7 +205,7 @@ Click upper link to read the implementation code.
 ### 3.2. Server
 Nothing to be changed in the server implementation. Just keep configuring the `CompositeCalculator` to be [Provider](#12-provider).
 
-#### [`server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/composite-calculator/server.ts)
+#### [`composite-calculator/server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/composite-calculator/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { CompositeCalculator } from "../../providers/Calculator";
@@ -226,7 +224,7 @@ main();
 ### 3.3. Client
 Any special description is required? Just enjoy the code `\o/`.
 
-#### [`client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/composite-calculator/client.ts)
+#### [`composite-calculator/client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/composite-calculator/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
