@@ -210,7 +210,7 @@ In **TGrid**, connecting to an [WorkerServer](#211-workerserver) with compilatio
   - [`../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)
   - [`../providers/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/Calculator.ts)
 
-#### [`examples/compile/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compiler/child.ts)
+#### [`compiler/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/compiler/child.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocols/workers";
 import { CompositeCalculator } from "../../providers/Calculator";
@@ -223,7 +223,7 @@ async function main(): Promise<void>
 main();
 ```
 
-#### [`examples/compiler/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compiler/index.ts)
+#### [`compiler/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/compiler/index.ts)
 ```typescript
 import { WorkerConnector } from "tgrid/protocols/workers";
 import { Driver } from "tgrid/basic";
