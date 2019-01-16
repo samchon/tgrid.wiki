@@ -47,25 +47,26 @@ Note that, after you business has been completed, please close the connection us
 ### 3.1. Composite Calculator
 The composite-calculator had handled in the [Basic Concepts - Remote Object Call](Basic-Concepts#3-remote-object-call) subject. Repeating the example, let's review how to use Websocket with [RFC](Basic-Concepts#2-remote-function-call) & [ROC](Basic-Concepts#3-remote-object-call).
 
-#### [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
-As you've seen in the [Basic Concepts](Basic-Concepts), `ICalculator` would be [Controller](Basic-Concepts#13-controller) who defines provided features from the server and the features have composite structure.
+#### [`../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)
+As you've seen in the [Basic Concepts](Basic-Concepts), `ICompositeCalculator` would be [Controller](Basic-Concepts#13-controller) who defines provided features from the server and the features have composite structure.
 
-Look at the below definition. Every functions, provided from server to client, are not placed in the root scope (`ICalcualtor`). Some functions are placed in child scoped objects like `ICalculator.scientific` and `ICalculator.statistics`.
+Look at the below definition. Every functions, provided from server to client, are not placed in the root scope (`ICompositeCalculator`). Some functions are placed in child scoped objects like `ICompositeCalculator.scientific` and `ICompositeCalculator.statistics`.
 
 ```typescript
-export interface ICalculator
+export interface ICompositeCalculator 
+    extends ISimpleCalculator
 {
-    // FUNCTIONS IN THE ROOT SCOPE
-    plus(x: number, y: number): number;
-    minus(x: number, y: number): number;
-    multiplies(x: number, y: number): number;
-    divides(x: number, y: number): number;
-
-    // OBJECTS CONTAINING FUNCTIONS
     scientific: IScientific;
     statistics: IStatistics;
 }
 
+export interface ISimpleCalculator
+{
+    plus(x: number, y: number): number;
+    minus(x: number, y: number): number;
+    multiplies(x: number, y: number): number;
+    divides(x: number, y: number): number;
+}
 export interface IScientific
 {
     pow(x: number, y: number): number;
@@ -79,33 +80,34 @@ export interface IStatistics
 }
 ```
 
-#### [`examples/composite-calculator/server.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/composite-calculator/server.ts)
+#### [`composite-calculator/server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/composite-calculator/server.ts)
 Server provides [Calculator]() to clients.
 
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
-import { Calculator } from "../utils/Calculator";
+import { CompositeCalculator } from "../../providers/Calculator";
 
 async function main(): Promise<void>
 {
     let server: WebServer = new WebServer();
     await server.open(10102, async (acceptor: WebAcceptor) =>
     {
-        await acceptor.accept(new Calculator());
+        await acceptor.accept(new CompositeCalculator());
     });
 }
 main();
 ```
 
-#### [`examples/composite-calculator/client.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/composite-calculator/client.ts)
-Client connects to [websocket server](#examplescomposite-calculatorserverts) and call remote functions. The provided features are defined in the [IController](#examplesutilsicalculatorts) and client calls those features through `Driver<Controller>`.
+#### [`composite-calculator/client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/composite-calculator/client.ts)
+Client connects to [websocket server](#composite-calculatorserverts) and call remote functions. The provided features are defined in the [ICompositeCalculator](#controllersicalculatorts) and client calls those features through `Driver<Controller>`.
 
 As you can see, it's not a matter for RFC (Remote Function Call) whether the provided features are complicated or not.
 
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
-import { ICalculator } from "../utils/ICalculator";
+
+import { ICompositeCalculator } from "../../controllers/ICalculator";
 
 async function main(): Promise<void>
 {
@@ -117,7 +119,7 @@ async function main(): Promise<void>
     await connector.connect("ws://127.0.0.1:10102");
 
     // GET DRIVER
-    let calc: Driver<ICalculator> = connector.getDriver<ICalculator>();
+    let calc: Driver<ICompositeCalculator> = connector.getDriver<ICompositeCalculator>();
     
     //----
     // CALL FUNCTIONS
@@ -159,15 +161,15 @@ We've only handled uni-directional network applications that server only provide
 
 From now on, let's make an application that server and client are providing features to each other. Chat application always be the best practice for such bi-directional network application. As **TGrid** is not a type of front-end library, the example would be run on `console`.
 
-#### [`examples/console-chat/internal`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/internal)
+#### [`../controllers`](https://github.com/samchon/tgrid.examples/tree/master/src/controllers) & [`../providers`](https://github.com/samchon/tgrid.examples/tree/master/src/providers)
 Two [Providers](Basic-Concepts#12-provider) and [Controllers](Basic-Concepts#13-controller).
 
 The chat application is a type of bi-directional network application. Thus, the chat application demans two types of providers and controllers. **Server** requires `Controller` of the client's `Provider`. The **Client** also needs `Controller` of server's `Provider`, too.
 
 Type           | Server         | Client
 ---------------|----------------|---------------
-**Provider**   | ChatService    | ChatPrinter
-**Controller** | `IChatPrinter` | `IChatService`
+**Provider**   | [ChatService](https://github.com/samchon/tgrid.examples/blob/master/src/providers/ChatService.ts)    | [ChatPrinter](https://github.com/samchon/tgrid.examples/blob/master/src/projects/console-chat/client.ts#L8-L14)
+**Controller** | [`IChatPrinter`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/IChatPrinter.ts) | [`IChatService`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/IChatService.ts)
 
 ```typescript
 //----
@@ -206,44 +208,33 @@ export interface IChatService
 }
 ```
 
-#### [`examples/console-chat/server.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/server.ts)
-  - Server provides `ChatService`.
+#### [`../providers/ChatService.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/ChatService.ts)
+  - `ChatService` would be `Provider`.
     - `ChatService` manages *participants*.
-    - When disconnection with client, *erase* the participant.
+    - When disconnected, the participant would be *erased*.
     - When clients *talk*,
-  - Server informs chat messages to clients through `Driver<IChatPrinter>`.
-
+  - Server would inform the messages to clients through `Driver<IChatPrinter>`.
 
 ```typescript
-import { WebServer, WebAcceptor } from "tgrid/protocols/web";
+import { IChatService } from "../controllers/IChatService";
+
 import { Driver } from "tgrid/basic";
-
 import { HashMap } from "tstl/container/HashMap";
-import { IChatPrinter } from "./internal/IChatPrinter";
-import { IChatService } from "./internal/IChatService";
+import { IChatPrinter } from "../controllers/IChatPrinter";
 
-class ChatService implements IChatService
+export class ChatService implements IChatService
 {
-    /**
-     * Participants map.
-     * 
-     *  - key: Name of the participant
-     *  - value: Driver object
-     */
     private static participants_: HashMap<string, Driver<IChatPrinter>> = new HashMap();
+    private driver_: Driver<IChatPrinter> = null;
+    private name_: string = null;
 
-    private driver_: Driver<IChatPrinter>;
-    private name_: string;
-
-    public constructor(driver: Driver<IChatPrinter>)
+    public assign(driver: Driver<IChatPrinter>): void
     {
         this.driver_ = driver;
-        this.name_ = null;
     }
 
-    public destructor(): void
+    public destroy(): void
     {
-        // IF DISCONNECTED, ERASE THE PARTICIPANT
         if (this.name_ !== null)
             ChatService.participants_.erase(this.name_);
     }
@@ -270,34 +261,53 @@ class ChatService implements IChatService
             if (driver === this.driver_)
                 continue; // SKIP HIMSELF
 
-            // INFORM IT TO A CLIENT
-            driver.print(this.name_, content);
+            // INFORM IT TO CLIENT
+            let promise: Promise<void> = driver.talk(this.name_, content)
+
+            // DISCONNECTION WHILE TALKING MAY POSSIBLE
+            promise.catch(() => {}); 
         }
         console.log(this.name_ + ": " + content);
     }
 }
+```
+
+#### [`console-chat/server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/console-chat/server.ts)
+  - Server provides `ChatService`.
+    - `ChatService` manages *participants*.
+    - When disconnection with client, *erase* the participant.
+    - When clients *talk*,
+  - Server informs chat messages to clients through `Driver<IChatPrinter>`.
+
+```typescript
+import { WebServer, WebAcceptor } from "tgrid/protocols/web";
+import { Driver } from "tgrid/basic";
+
+import { ChatService } from "../../providers/ChatService";
+import { IChatPrinter } from "../../controllers/IChatPrinter";
 
 async function main(): Promise<void>
 {
     let server: WebServer<ChatService> = new WebServer();
     await server.open(10103, async (acceptor: WebAcceptor<ChatService>) =>
     {
-        // PREPARE SERVICE
-        let driver = acceptor.getDriver<IChatPrinter>();
-        let service = new ChatService(driver);
+        // PREPARE DRIVER
+        let driver: Driver<IChatPrinter> = acceptor.getDriver<IChatPrinter>();
+        let service: ChatService = new ChatService();
+        service.assign(driver);
 
-        // LAZY-ACCEPTANCE
+        // HANDSHAKE
         await acceptor.accept(service);
-        await acceptor.join(); // JOIN CONNECTION
         
-        // DESTRUCT
-        service.destructor();
+        // DESTRUCTOR
+        await acceptor.join();
+        service.destroy();
     });
 }
 main();
 ```
 
-#### [`examples/console-chat/client.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/console-chat/client.ts)
+#### [`console-chat/client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/console-chat/client.ts)
   - Client participates in chatting service through `Driver<IChatService>`.
     - When connected, *inform* server its *name*.
     - Repeat *talking* until break.
@@ -307,13 +317,13 @@ main();
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
 
-import { Scanner } from "./internal/Scanner";
-import { IChatService } from "./internal/IChatService";
-import { IChatPrinter } from "./internal/IChatPrinter";
+import { Scanner } from "../../utils/Scanner";
+import { IChatService } from "../../controllers/IChatService";
+import { IChatPrinter } from "../../controllers/IChatPrinter";
 
 class ChatPrinter implements IChatPrinter
 {
-    public print(name: string, content: string): void
+    public talk(name: string, content: string): void
     {
         console.log(`${name}: ${content}`);
     }
@@ -324,11 +334,8 @@ async function main(): Promise<void>
     //----
     // PREPARATIONS
     //----
-    // PRINTER WOULD BE THE PROVIDER
-    let printer: ChatPrinter = new ChatPrinter();
-
     // CONNECT WITH LISTENER
-    let connector: WebConnector<ChatPrinter> = new WebConnector(printer);
+    let connector: WebConnector = new WebConnector(new ChatPrinter());
     await connector.connect("ws://127.0.0.1:10103");
 
     // SPECIFY CONTROLLER
@@ -359,7 +366,10 @@ async function main(): Promise<void>
     // QUIT
     await connector.close();
 }
-main();
+main().catch(exp =>
+{
+    console.log(exp);
+});
 ```
 
 ### 3.3. Chat Application

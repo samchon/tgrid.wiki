@@ -28,7 +28,7 @@ npm install --save tgrid
 ```
 
 ### Usage - Example Code
-#### `example/vector/server.ts`
+#### `vector/server.ts`
 ```typescript
 import { WebServer } from "tgrid/protocols/web";
 import { Vector } from "tstl/container";
@@ -45,7 +45,7 @@ async function main(): Promise<void>
 main();
 ```
 
-#### `example/vector/client.ts`
+#### `vector/client.ts`
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 

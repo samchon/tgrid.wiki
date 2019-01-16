@@ -21,13 +21,13 @@ It seems like network communication, isn't it? That's the reason why TGrid consi
 ## 2. Components
 ![Class Diagram](images/diagrams/protocols.workers.png)
 
-Supports     | Web Browser | NodeJS
--------------|:-----------:|:-------:
-[WorkerServer](#211-workerserver) | O | O
-[WorkerConnector](#212-workerconnector) | O | O
-[SharedWorkerServer](#221-sharedworkerserver) | O | X
-[SharedWorkerAcceptor](#222-sharedworkeracceptor) | O | X
-[SharedWorkerConnector](#223-sharedworkerconnector) | O | X
+Supports                                            | Web Browser | NodeJS
+----------------------------------------------------|:-----------:|:-------:
+[WorkerServer](#211-workerserver)                   | O           | O
+[WorkerConnector](#212-workerconnector)             | O           | O
+[SharedWorkerServer](#221-sharedworkerserver)       | O           | X
+[SharedWorkerAcceptor](#222-sharedworkeracceptor)   | O           | X
+[SharedWorkerConnector](#223-sharedworkerconnector) | O           | X
 
 ### 2.1. Dedicated Worker
 #### 2.1.1. [`WorkerServer`](http://samchon.github.io/tgrid/api/classes/tgrid_protocols_workers.workerserver.html)
@@ -102,7 +102,7 @@ With TGrid and RFC (Remote Function Call), you can imitate thread although *Work
 >   - [lock](http://samchon.github.io/tstl/api/modules/std.html#lock), [try_lock](http://samchon.github.io/tstl/api/modules/std.html#try_lock)
 >   - [sleep_for](http://samchon.github.io/tstl/api/modules/std.html#sleep_for), [sleep_until](http://samchon.github.io/tstl/api/modules/std.html#sleep_until)
 
-#### [`examples/thread/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/child.ts)
+#### [`thread/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/thread/child.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocol/worker";
 import { Driver } from "tgrid/basic";
@@ -144,7 +144,7 @@ async function main(character: string): Promise<void>
 main(randint(0, 9) + "");
 ```
 
-#### [`examples/thread/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/thread/index.ts)
+#### [`thread/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/thread/index.ts)
 ```typescript
 import { WorkerConnector } from "tgrid/protocols/workers";
 
@@ -206,31 +206,30 @@ main();
 In **TGrid**, connecting to an [WorkerServer](#211-workerserver) with compilation is also possible. When compilation, the JS code to be the [WorkerServer](#211-workerserver) must be bundled like below example code.
 
 #### internal files
-  - [`examples/utils/Bundler.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Bundler.ts)
-  - [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
-  - [`examples/utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
+  - [`../utils/Bundler.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Bundler.ts)
+  - [`../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)
+  - [`../providers/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/Calculator.ts)
 
 #### [`examples/compile/child.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compiler/child.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocols/workers";
-import { Calculator } from "../utils/Calculator";
+import { CompositeCalculator } from "../../providers/Calculator";
 
 async function main(): Promise<void>
 {
-    let server: WorkerServer = new WorkerServer();
-    await server.open(new Calculator());
+    let server: WorkerServer<CompositeCalculator> = new WorkerServer();
+    await server.open(new CompositeCalculator());
 }
 main();
 ```
 
 #### [`examples/compiler/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/compiler/index.ts)
 ```typescript
-
 import { WorkerConnector } from "tgrid/protocols/workers";
 import { Driver } from "tgrid/basic";
 
-import { ICalculator } from "../utils/ICalculator";
-import { Bundler } from "../utils/Bundler";
+import { ICompositeCalculator } from "../../controllers/ICalculator";
+import { Bundler } from "../../utils/Bundler";
 import * as fs from "fs";
 
 const ORIGIN = __dirname + "/child.js";
@@ -255,7 +254,7 @@ async function main(): Promise<void>
     // CALL REMOTE FUNCTIONS
     //----
     // GET DRIVER
-    let calc: Driver<ICalculator> = connector.getDriver<ICalculator>();
+    let calc: Driver<ICompositeCalculator> = connector.getDriver<ICompositeCalculator>();
 
     // FUNCTIONS IN THE ROOT SCOPE
     console.log("1 + 6 =", await calc.plus(1, 6));
@@ -313,43 +312,43 @@ Let's make the composite calculator again, but change it something different; *h
   - [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
   - [`examples/utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
 
-#### [`examples/hierarchical-calculator/scientific.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/scientific.ts)
+#### [`hierarchical-calculator/scientific.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/scientific.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocols/workers";
-import { Scientific } from "../utils/Calculator";
+import { Scientific } from "../../providers/Calculator";
 
 async function main(): Promise<void>
 {
-    let server = new WorkerServer();
+    let server: WorkerServer<Scientific> = new WorkerServer();
     await server.open(new Scientific());
 }
 main();
 ```
 
-#### [`examples/hierarchical-calculator/statistics.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/statistics.ts)
+#### [`hierarchical-calculator/statistics.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/statistics.ts)
 ```typescript
 import { WorkerServer } from "tgrid/protocols/workers";
-import { Statistics } from "../utils/Calculator";
+import { Statistics } from "../../providers/Calculator";
 
 async function main(): Promise<void>
 {
-    let server = new WorkerServer();
+    let server: WorkerServer<Statistics> = new WorkerServer();
     await server.open(new Statistics());
 }
 main();
 ```
 
-#### [`examples/hierarchical-calculator/calculator.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/calculator.ts)
+#### [`hierarchical-calculator/calculator.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/calculator.ts)
 ```typescript
 import { WorkerServer, WorkerConnector } from "tgrid/protocols/workers";
 import { Driver } from "tgrid/basic";
 
-import { SimpleCalculator } from "../utils/SimpleCalculator";
-import { IScientific, IStatistics } from "../utils/ICalculator";
+import { SimpleCalculator } from "../../providers/Calculator";
+import { IScientific, IStatistics } from "../../controllers/ICalculator";
 
 class HierarchicalCalculator extends SimpleCalculator
 {
-    // REMOTE CALCULATORS
+    // REMOTE CALCULATOR
     public scientific: Driver<IScientific>;
     public statistics: Driver<IStatistics>;
 }
@@ -379,13 +378,12 @@ async function main(): Promise<void>
 main();
 ```
 
-#### [`examples/hierarchical-calculator/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/hierarchical-calculator/index.ts)
+#### [`hierarchical-calculator/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/index.ts)
 ```typescript
-
 import { WorkerConnector } from "tgrid/protocols/workers";
 import { Driver } from "tgrid/basic";
 
-import { ICalculator } from "../utils/ICalculator";
+import { ICompositeCalculator } from "../../controllers/ICalculator";
 
 async function main(): Promise<void>
 {
@@ -397,7 +395,7 @@ async function main(): Promise<void>
     await connector.connect(__dirname + "/calculator.js");
 
     // GET DRIVER
-    let calc: Driver<ICalculator> = connector.getDriver<ICalculator>();
+    let calc: Driver<ICompositeCalculator> = connector.getDriver<ICompositeCalculator>();
 
     //----
     // CALL REMOTE FUNCTIONS
@@ -429,7 +427,10 @@ async function main(): Promise<void>
     //----
     await connector.close();
 }
-main();
+main().catch(exp =>
+{
+    console.log(exp);
+});
 ```
 
 > ```bash

@@ -66,7 +66,7 @@ The interface `ICalculator` defines which operations are provided from server to
   - `ICalculator` -> be [Controller](#13-controller)
   - `Calculator` -> be [Provider](#12-provider)
 
-#### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/simple-calculator/internal/ICalculator.ts)
+#### [`internal/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/internal/ICalculator.ts)
 ```typescript
 export interface ICalculator
 {
@@ -77,7 +77,7 @@ export interface ICalculator
 }
 ```
 
-#### [`internal/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/simple-calculator/internal/Calculator.ts)
+#### [`internal/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/internal/Calculator.ts)
 ```
 Click upper link to read the implementation code.
 ```
@@ -85,7 +85,7 @@ Click upper link to read the implementation code.
 ### 2.2. Server
 As I've mentioned in the interface section, server provides the four arithmetic operations to client(s). Clients may request those operations and server may replies solutions of them. Thus, the server configures the `Calculator` to be [Provider](#12-provider).
 
-#### [`server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/simple-calculator/server.ts)
+#### [`server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
 import { Calculator } from "./internal/Calculator";
@@ -105,7 +105,7 @@ main();
 ### 2.3. Client
 To call functions in the server, client should get [Driver\<Controller>](#13-controller) instance. Following the below implementation code, you can see the program initialize a [Driver\<Controller>](#13-controller) instance by using that method; `connector.getDriver<ICalculator>()`. After that, the program calls functions in the server with the [Driver\<Controller>](#13-controller) instance and `await` statement. 
 
-#### [`client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/simple-calculator/client.ts)
+#### [`client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/simple-calculator/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
@@ -168,23 +168,24 @@ In that case, how should you do that? Answer of **TGrid** is simple and clear. *
 ### 3.1. Interface
 To demonstrate the composite call, we'll evolve the previous *Remote Calculator*. In addition to the ordinary (four arithmetic) operations, we'll add `scientific` and `statistics` operations. Of course, those operations would be placed in composite scopes. 
 
-Look at the interface `ICalculator` and find what has been changed.
+Look at the interface `ICompositeCalculator` and find what has been changed.
 
-#### [`../utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
+#### [`../../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)
 ```typescript
-export interface ICalculator
+export interface ICompositeCalculator 
+    extends ISimpleCalculator
 {
-    // FUNCTIONS IN THE ROOT SCOPE
-    plus(x: number, y: number): number;
-    minus(x: number, y: number): number;
-    multiplies(x: number, y: number): number;
-    divides(x: number, y: number): number;
-
-    // OBJECTS CONTAINING FUNCTIONS
     scientific: IScientific;
     statistics: IStatistics;
 }
 
+export interface ISimpleCalculator
+{
+    plus(x: number, y: number): number;
+    minus(x: number, y: number): number;
+    multiplies(x: number, y: number): number;
+    divides(x: number, y: number): number;
+}
 export interface IScientific
 {
     pow(x: number, y: number): number;
@@ -198,26 +199,25 @@ export interface IStatistics
 }
 ```
 
-#### [`../utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
+#### [`../../controllers/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/Calculator.ts)
 ```
 Click upper link to read the implementation code.
 ```
 
 ### 3.2. Server
-Nothing to be changed in the server implementation. Just keep configuring the `Calculator` to be [Provider](#12-provider).
+Nothing to be changed in the server implementation. Just keep configuring the `CompositeCalculator` to be [Provider](#12-provider).
 
-#### [`server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/composite-calculator/server.ts)
+#### [`server.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/composite-calculator/server.ts)
 ```typescript
 import { WebServer, WebAcceptor } from "tgrid/protocols/web";
-import { Calculator } from "../utils/Calculator";
+import { CompositeCalculator } from "../../providers/Calculator";
 
 async function main(): Promise<void>
 {
     let server: WebServer = new WebServer();
     await server.open(10102, async (acceptor: WebAcceptor) =>
     {
-        await acceptor.accept();
-        await acceptor.listen(new Calculator());
+        await acceptor.accept(new CompositeCalculator());
     });
 }
 main();
@@ -226,11 +226,12 @@ main();
 ### 3.3. Client
 Any special description is required? Just enjoy the code `\o/`.
 
-#### [`client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/composite-calculator/server.ts)
+#### [`client.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/projects/composite-calculator/client.ts)
 ```typescript
 import { WebConnector } from "tgrid/protocols/web";
 import { Driver } from "tgrid/basic";
-import { ICalculator } from "../utils/ICalculator";
+
+import { ICompositeCalculator } from "../../controllers/ICalculator";
 
 async function main(): Promise<void>
 {
@@ -240,10 +241,9 @@ async function main(): Promise<void>
     // DO CONNECT
     let connector: WebConnector = new WebConnector();
     await connector.connect("ws://127.0.0.1:10102");
-    await connector.wait();
 
-    // GET CONTROLLER
-    let calc: Driver<ICalculator> = connector.getDriver<ICalculator>();
+    // GET DRIVER
+    let calc: Driver<ICompositeCalculator> = connector.getDriver<ICompositeCalculator>();
     
     //----
     // CALL FUNCTIONS
@@ -253,23 +253,22 @@ async function main(): Promise<void>
     console.log("7 * 2 =", await calc.multiplies(7, 2));
 
     // FUNCTIONS IN AN OBJECT (SCIENTIFIC)
-    console.log("3 ^ 4 =",       await calc.scientific.pow(3, 4));
+    console.log("3 ^ 4 =", await calc.scientific.pow(3, 4));
     console.log("log (2, 32) =", await calc.scientific.log(2, 32));
-    console.log("SQRT (64) =",   await calc.scientific.sqrt(64));
 
-    // FUNCTIONS IN AN OBJECT (STATISTICS)
-    console.log("Mean (1, 2, 3, 4) =",   await calc.statistics.mean(1, 2, 3, 4));
-    console.log("Stdev. (1, 2, 3, 4) =", await calc.statistics.stdev(1, 2, 3, 4));
-
-    // TO CATCH EXCEPTION IS STILL POSSIBLE
     try
     {
+        // TO CATCH EXCEPTION IS STILL POSSIBLE
         await calc.scientific.sqrt(-4);
     }
     catch (err)
     {
         console.log("SQRT (-4) -> Error:", err.message);
     }
+
+    // FUNCTIONS IN AN OBJECT (STATISTICS)
+    console.log("Mean (1, 2, 3, 4) =", await calc.statistics.mean(1, 2, 3, 4));
+    console.log("Stdev. (1, 2, 3, 4) =", await calc.statistics.stdev(1, 2, 3, 4));
 
     //----
     // TERMINATE
@@ -293,7 +292,7 @@ main();
 
 
 ## 4. Advanced Training
-Do you remember? None of function in the `ICalculator` returns the `Promise` typed value. However, the program is using the `await` statement to all remote funtion calls. Can you explain why? 
+Do you remember? None of function in the `ICompositeCalculator` returns the `Promise` typed value. However, the program is using the `await` statement to all remote funtion calls. Can you explain why? 
 
 Well, if you're smart to remember the `Driver`, you may answer "the reason is on the Drvier". It's right, the reason is on the `Driver`. Then let's study how the `Driver` converted return type of remote functions to be promisified.
 
@@ -326,10 +325,10 @@ declare type Promisify<Instance extends object> =
     };
 ```
 
-As you can see, the `Driver` type converts all functions to return `Promise<T>` typed value using the `Promisify` type. By the `Promisify` type, `ICalculator` is converted like such below and it's reason why the program uses `await` symbol.
+As you can see, the `Driver` type converts all functions to return `Promise<T>` typed value using the `Promisify` type. By the `Promisify` type, `ICompositeCalculator` is converted like such below and it's reason why the program uses `await` symbol.
 
 ```typescript
-type ICalculator = 
+type ICompositeCalculator = 
 {
     plus(x: number, y: number): number;
     minus(x: number, y: number): number;
@@ -349,7 +348,7 @@ type ICalculator =
     };
 };
 
-type Promisify<ICalculator> = 
+type Promisify<ICompositeCalculator> = 
 {
     // FUNCTIONS TO RETURN PROMISE TYPE
     plus(x: number, y: number): Promise<number>;
