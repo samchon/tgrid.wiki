@@ -309,8 +309,8 @@ Let's make the composite calculator again, but change it something different; *h
 > With **TGrid**, you can keep your business logic. The business logic is perfectly independent with network; which protocol is used? how (physhical) network relationship exists? This is **TGrid**.
 
 #### internal file
-  - [`examples/utils/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/ICalculator.ts)
-  - [`examples/utils/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/utils/Calculator.ts)
+  - [`../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)
+  - [`../providers/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/Calculator.ts)
 
 #### [`hierarchical-calculator/scientific.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/scientific.ts)
 ```typescript

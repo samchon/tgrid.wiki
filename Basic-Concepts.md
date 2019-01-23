@@ -288,8 +288,152 @@ main();
 
 
 
+## 4. Object Oriented Network
+Let's make the composite calculator again, but change it something different; *hierarchical-calculator*. The composite calculator had partial calculators (scientific & statistic) as inline objects. The new hierarchical-calculator would change the partial calculators to be independent remote systems.
 
-## 4. Advanced Training
+![diagram](images/examples/hierarchical-calculator.png)
+
+### 4.1. Internal Files
+  - [`../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)
+  - [`../providers/Calculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/providers/Calculator.ts)
+
+### 4.2. Remote Systems
+#### [`hierarchical-calculator/scientific.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/scientific.ts)
+```typescript
+import { WorkerServer } from "tgrid/protocols/workers";
+import { Scientific } from "../../providers/Calculator";
+
+async function main(): Promise<void>
+{
+    let server: WorkerServer<Scientific> = new WorkerServer();
+    await server.open(new Scientific());
+}
+main();
+```
+
+#### [`hierarchical-calculator/statistics.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/statistics.ts)
+```typescript
+import { WorkerServer } from "tgrid/protocols/workers";
+import { Statistics } from "../../providers/Calculator";
+
+async function main(): Promise<void>
+{
+    let server: WorkerServer<Statistics> = new WorkerServer();
+    await server.open(new Statistics());
+}
+main();
+```
+
+#### [`hierarchical-calculator/calculator.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/calculator.ts)
+```typescript
+import { WorkerServer, WorkerConnector } from "tgrid/protocols/workers";
+import { Driver } from "tgrid/basic";
+
+import { SimpleCalculator } from "../../providers/Calculator";
+import { IScientific, IStatistics } from "../../controllers/ICalculator";
+
+class HierarchicalCalculator extends SimpleCalculator
+{
+    // REMOTE CALCULATOR
+    public scientific: Driver<IScientific>;
+    public statistics: Driver<IStatistics>;
+}
+
+async function get<Controller extends object>
+    (path: string): Promise<Driver<Controller>>
+{
+    // DO CONNECT
+    let connector = new WorkerConnector();
+    await connector.connect(__dirname + "/" + path);
+
+    // RETURN DRIVER
+    return connector.getDriver<Controller>();
+}
+
+async function main(): Promise<void>
+{
+    // PREPARE REMOTE CALCULATOR
+    let calc = new HierarchicalCalculator();
+    calc.scientific = await get<IScientific>("scientific.js");
+    calc.statistics = await get<IStatistics>("statistics.js");
+
+    // OPEN SERVER
+    let server = new WorkerServer();
+    await server.open(calc);
+}
+main();
+```
+
+### 4.3. Index
+#### [`hierarchical-calculator/index.ts`](https://github.com/samchon/tgrid.examples/tree/master/src/projects/hierarchical-calculator/index.ts)
+```typescript
+import { WorkerConnector } from "tgrid/protocols/workers";
+import { Driver } from "tgrid/basic";
+
+import { ICompositeCalculator } from "../../controllers/ICalculator";
+
+async function main(): Promise<void>
+{
+    //----
+    // PREPARATIONS
+    //----
+    // DO CONNECT
+    let connector: WorkerConnector = new WorkerConnector();
+    await connector.connect(__dirname + "/calculator.js");
+
+    // GET DRIVER
+    let calc: Driver<ICompositeCalculator> = connector.getDriver<ICompositeCalculator>();
+
+    //----
+    // CALL REMOTE FUNCTIONS
+    //----
+    // FUNCTIONS IN THE ROOT SCOPE
+    console.log("1 + 6 =", await calc.plus(1, 6));
+    console.log("7 * 2 =", await calc.multiplies(7, 2));
+
+    // FUNCTIONS IN AN OBJECT (SCIENTIFIC)
+    console.log("3 ^ 4 =", await calc.scientific.pow(3, 4));
+    console.log("log (2, 32) =", await calc.scientific.log(2, 32));
+
+    try
+    {
+        // TO CATCH EXCEPTION IS STILL POSSIBLE
+        await calc.scientific.sqrt(-4);
+    }
+    catch (err)
+    {
+        console.log("SQRT (-4) -> Error:", err.message);
+    }
+
+    // FUNCTIONS IN AN OBJECT (STATISTICS)
+    console.log("Mean (1, 2, 3, 4) =", await calc.statistics.mean(1, 2, 3, 4));
+    console.log("Stdev. (1, 2, 3, 4) =", await calc.statistics.stdev(1, 2, 3, 4));
+
+    //----
+    // TERMINATE
+    //----
+    await connector.close();
+}
+main().catch(exp =>
+{
+    console.log(exp);
+});
+```
+
+> ```bash
+> 1 + 6 = 7
+> 7 * 2 = 14
+> 3 ^ 4 = 81
+> log (2, 32) = 5
+> SQRT (-4) -> Error: Negative value on sqaure.
+> Mean (1, 2, 3, 4) = 2.5
+> Stdev. (1, 2, 3, 4) = 1.118033988749895
+> ```
+
+
+
+
+## 5. Advanced Training
 Do you remember? None of function in the `ICompositeCalculator` returns the `Promise` typed value. However, the program is using the `await` statement to all remote funtion calls. Can you explain why? 
 
 Well, if you're smart to remember the `Driver`, you may answer "the reason is on the Drvier". It's right, the reason is on the `Driver`. Then let's study how the `Driver` converted return type of remote functions to be promisified.
