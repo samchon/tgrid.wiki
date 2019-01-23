@@ -291,7 +291,9 @@ main();
 ## 4. Object Oriented Network
 Let's make the composite calculator again, but change it something different; *hierarchical-calculator*. The composite calculator had partial calculators (scientific & statistic) as inline objects. The new hierarchical-calculator would change the partial calculators to be independent remote systems.
 
-![diagram](images/examples/hierarchical-calculator.png)
+Composite Calculator | Hierarchical Calculator
+:-------------------:|:-----------------------:
+![diagram](images/examples/composite-calculator.png) | ![diagram](images/examples/hierarchical-calculator.png)
 
 ### 4.1. Internal Files
   - [`../controllers/ICalculator.ts`](https://github.com/samchon/tgrid.examples/blob/master/src/controllers/ICalculator.ts)

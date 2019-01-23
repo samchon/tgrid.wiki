@@ -299,7 +299,9 @@ main();
 ### 3.3. Hierarchical Calculator
 Let's make the composite calculator again, but change it something different; *hierarchical-calculator*. The composite calculator had partial calculators (scientific & statistic) as inline objects. The new hierarchical-calculator would change the partial calculators to be independent remote systems.
 
-![diagram](images/examples/hierarchical-calculator.png)
+Composite Calculator | Hierarchical Calculator
+:-------------------:|:-----------------------:
+![diagram](images/examples/composite-calculator.png) | ![diagram](images/examples/hierarchical-calculator.png)
 
 > ### Strength of **TGrid**
 > The *composite-calculator* has been repeated for four times; [Basic Concepts](Basic-Concepts#3-remote-object-call), [Web Socket version](Web-Socket#31-composite-calculator), [Worker version](#32-composite-calculator-with-compilation) and here hierarchical version.
