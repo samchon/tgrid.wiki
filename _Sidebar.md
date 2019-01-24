@@ -8,7 +8,7 @@
   - [Concepts](Basic-Concepts#1-concepts)
   - [Remote Function Call](Basic-Concepts#2-remote-function-call)
   - [Remote Object Call](Basic-Concepts#3-remote-object-call)
-  - [Object Oriented Network](Basic-Concepts#4-object-oriented-network)
+  - [Object-oriented Network](Basic-Concepts#4-object-oriented-network)
 - Protocols
   - [Web Socket](Web-Socket)
   - [Workers](Workers)
