@@ -1,1 +1,0 @@
-**TGrid** - TypeScript Grid Computing Framework
